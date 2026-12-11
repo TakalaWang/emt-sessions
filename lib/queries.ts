@@ -44,10 +44,10 @@ export function getInstitution(id: number, db: DatabaseSync = getDb(), today = t
     | undefined
 }
 
-// 回報頁顯示被回報的是哪一場
+// 回報頁顯示被回報的是哪一場；只給已上架的，避免從編號看到待審核或已下架的場次
 export function getSessionSummary(id: number, db: DatabaseSync = getDb()) {
   return db
-    .prepare(`SELECT s.id, s.title, s.start_date, s.county, s.url, i.name AS institution_name FROM sessions s JOIN institutions i ON i.id = s.institution_id WHERE s.id = ?`)
+    .prepare(`SELECT s.id, s.title, s.start_date, s.county, s.url, i.name AS institution_name FROM sessions s JOIN institutions i ON i.id = s.institution_id WHERE s.id = ? AND s.status = 'published'`)
     .get(id) as { id: number; title: string; start_date: string; county: string; url: string; institution_name: string } | undefined
 }
 

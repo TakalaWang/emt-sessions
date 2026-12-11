@@ -5,8 +5,8 @@ import { getDb } from '@/lib/db'
 import { layout } from '@/lib/mail-layout'
 import { sendMail, siteUrl } from '@/lib/mail'
 import {
-  addCertificate, bySubscriberToken, certFrom, checkCert, deleteCertificate, deleteSubscriber, regenerateToken, setStopped,
-  updateCertificate, USER_STOPPED,
+  addCertificate, bySubscriberToken, canSendUserMail, certFrom, checkCert, deleteCertificate, deleteSubscriber, regenerateToken, setStopped,
+  logMail, updateCertificate, USER_STOPPED,
 } from '@/lib/subscriptions'
 
 const field = (fd: FormData, name: string) => String(fd.get(name) ?? '').trim()
@@ -60,7 +60,12 @@ export async function resumeAction(fd: FormData) {
 
 export async function regenerateAction(fd: FormData) {
   const { sub } = owner(fd)
-  const fresh = regenerateToken(getDb(), sub.id)
+  const db = getDb()
+  const now = new Date().toISOString()
+  const fresh = regenerateToken(db, sub.id)
+  // 寄信同樣受每日上限管制，避免拿著管理連結反覆按來耗光全站寄信額度
+  if (!canSendUserMail(db, sub.email, now)) back(fresh, '已產生新的管理連結，舊連結已失效。今天寄信次數已達上限，請立刻把目前這頁的網址存起來', 'error')
+  logMail(db, sub.email, 'manage-link', now)
   const sent = await sendMail({
     to: sub.email,
     subject: 'EMT 證照到期提醒：新的管理連結',

@@ -41,6 +41,7 @@ export function parseList(html: string, category: 'training' | 'continuing'): Ra
       fee: null,
       quota: null,
       deadline: null,
+      full: tr.includes('額滿'),
     })
   }
   return out

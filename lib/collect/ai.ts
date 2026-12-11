@@ -89,11 +89,14 @@ const SCHEMA = {
           fee: nullable('integer'),
           quota: nullable('integer'),
           deadline: nullable('string'),
+          start_time: { ...nullable('string'), description: '第一天上課開始時間 HH:MM（24 小時制）' },
+          enrolled: nullable('integer'),
+          full: { type: 'boolean' },
           url: nullable('string'),
           start_date_evidence: { type: 'string', description: '原文中寫出開始日期的那一段文字，逐字照抄' },
         },
         required: ['title', 'level', 'category', 'module', 'start_date', 'end_date', 'county', 'location', 'hours',
-          'fee', 'quota', 'deadline', 'url', 'start_date_evidence'],
+          'fee', 'quota', 'deadline', 'start_time', 'enrolled', 'full', 'url', 'start_date_evidence'],
       },
     },
   },
@@ -108,13 +111,17 @@ const PROMPT = (today: string) => `你從臺灣救護訓練機構的公告中擷
 - county 填開課地點所在縣市；原文沒寫地點時填機構所在縣市。
 - url 填該場次的詳細頁或報名頁連結（原文中以 [網址] 標示），沒有就填 null。
 - 原文沒寫的欄位填 null，不要推測。費用填新臺幣整數。
+- quota 是名額上限；enrolled 是原文明寫的已報名人數。原文寫「15/20」這類報名人數時 enrolled=15、quota=20。
+- full：原文寫「已額滿」「報名額滿」「名額已滿」時為 true，否則 false。
+- start_time：原文寫出第一天上課開始時間時填 HH:MM（24 小時制，例如 09:00），沒寫填 null。
 - start_date_evidence 從原文逐字照抄寫出開始日期的那一段，不要改寫。
 - 沒有符合的課程就回傳空陣列。`
 
 type AiItem = {
   title: string; level: Level; category: Category; module: string | null; start_date: string; end_date: string | null
   county: string; location: string | null; hours: number | null; fee: number | null; quota: number | null
-  deadline: string | null; url: string | null; start_date_evidence: string
+  deadline: string | null; start_time: string | null; enrolled: number | null; full: boolean; url: string | null
+  start_date_evidence: string
 }
 
 export type Extract = (input: { text?: string; pdf?: Uint8Array }, today: string) => Promise<{ items: AiItem[]; tokens: number }>
@@ -206,6 +213,9 @@ export function toRawSessions(items: AiItem[], sourceText: string | null, source
       fee: it.fee,
       quota: it.quota,
       deadline: it.deadline,
+      start_time: it.start_time && /^([01]\d|2[0-3]):[0-5]\d$/.test(it.start_time) ? it.start_time : null,
+      enrolled: it.enrolled,
+      full: it.full === true,
       evidence: JSON.stringify({ start_date: it.start_date_evidence }),
       flag,
     }

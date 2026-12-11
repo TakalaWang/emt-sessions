@@ -1,6 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite'
 import { getDb } from './db.ts'
-import { todayTaipei } from './dates.ts'
+import { timeTaipei, todayTaipei } from './dates.ts'
 import { LEVEL_LABEL, type Category, type Level } from './types.ts'
 
 export type Institution = {
@@ -14,18 +14,22 @@ export type Institution = {
 }
 
 
+// 還沒開始的場次：明天以後，或今天且已知開始時間還沒到（今天沒寫時間的視為已開始）。參數：today, today, time
+const UPCOMING = `(s.start_date > ? OR (s.start_date = ? AND s.start_time > ?))`
+
 const INSTITUTION_COLUMNS = `i.*, (
   SELECT count(*) FROM sessions s
-  WHERE s.institution_id = i.id AND s.status = 'published' AND s.start_date >= ?
+  WHERE s.institution_id = i.id AND s.status = 'published' AND ${UPCOMING}
 ) AS upcoming`
 
 export function listInstitutions(
   f: { county?: string; level?: string },
   db: DatabaseSync = getDb(),
   today = todayTaipei(),
+  time = timeTaipei(),
 ): Institution[] {
   const where = ['1 = 1']
-  const args: (string | number)[] = [today]
+  const args: (string | number)[] = [today, today, time]
   if (f.county) { where.push('i.county = ?'); args.push(f.county) }
   // 'EMT-1' < 'EMT-2' < 'EMT-P' 字串排序剛好就是級別高低
   if (f.level && Object.hasOwn(LEVEL_LABEL, f.level)) { where.push('i.max_level >= ?'); args.push(f.level) }
@@ -34,8 +38,8 @@ export function listInstitutions(
     .all(...args) as Institution[]
 }
 
-export function getInstitution(id: number, db: DatabaseSync = getDb(), today = todayTaipei()) {
-  return db.prepare(`SELECT ${INSTITUTION_COLUMNS} FROM institutions i WHERE i.id = ?`).get(today, id) as
+export function getInstitution(id: number, db: DatabaseSync = getDb(), today = todayTaipei(), time = timeTaipei()) {
+  return db.prepare(`SELECT ${INSTITUTION_COLUMNS} FROM institutions i WHERE i.id = ?`).get(today, today, time, id) as
     | Institution
     | undefined
 }
@@ -55,6 +59,10 @@ export type SessionRow = {
   location: string | null
   hours: number | null
   fee: number | null
+  quota: number | null
+  enrolled: number | null
+  full: number
+  start_time: string | null
   method: 'parser' | 'ai'
   last_confirmed_at: string
 }
@@ -68,9 +76,10 @@ type SessionFilter = {
   institutionId?: number
 }
 
-export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), today = todayTaipei()): SessionRow[] {
-  const where = [`s.status = 'published'`, 's.start_date >= ?']
-  const args: (string | number)[] = [f.from && f.from > today ? f.from : today]
+export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), today = todayTaipei(), time = timeTaipei()): SessionRow[] {
+  const where = [`s.status = 'published'`, UPCOMING]
+  const args: (string | number)[] = [today, today, time]
+  if (f.from) { where.push('s.start_date >= ?'); args.push(f.from) }
   if (f.to) { where.push('s.start_date <= ?'); args.push(f.to) }
   if (f.county) { where.push('s.county = ?'); args.push(f.county) }
   if (f.level) { where.push('s.level = ?'); args.push(f.level) }

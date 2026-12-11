@@ -17,7 +17,7 @@ test('toRawSessions 出處檢查', () => {
   const item = {
     title: '初級救護技術員複訓', level: 'EMT-1' as const, category: 'continuing' as const, module: null,
     start_date: '2027-01-09', end_date: null, county: '台南', location: null, hours: 24, fee: 1500, quota: null,
-    deadline: null, url: null, start_date_evidence: '課程日期：116年1月9日',
+    deadline: null, start_time: null, enrolled: null, full: false, url: null, start_date_evidence: '課程日期：116年1月9日',
   }
   const text = '課程日期： 116年1月9日 (六)'
   const [ok] = toRawSessions([item], text, 'https://ex.org/')
@@ -26,6 +26,10 @@ test('toRawSessions 出處檢查', () => {
   assert.equal(ok.url, 'https://ex.org/')
   assert.equal(toRawSessions([{ ...item, start_date_evidence: '1月10日' }], text, 'x')[0].flag, 'AI 出處片段在原文中找不到')
   assert.equal(toRawSessions([item], null, 'x')[0].flag, 'PDF 來源，出處需人工比對')
+  // 報名人數與開始時間：時間格式不對就丟掉
+  const counted = toRawSessions([{ ...item, enrolled: 15, quota: 20, start_time: '09:00' }], text, 'x')[0]
+  assert.deepEqual([counted.enrolled, counted.quota, counted.start_time, counted.full], [15, 20, '09:00', false])
+  assert.equal(toRawSessions([{ ...item, start_time: '9點' }], text, 'x')[0].start_time, null)
   // AI 給的連結不在原文裡就用來源頁
   assert.equal(toRawSessions([{ ...item, url: 'https://evil.example/pay' }], text, 'https://ex.org/')[0].url, 'https://ex.org/')
   assert.equal(toRawSessions([{ ...item, url: 'https://ex.org/c?id=1' }], text + ' [https://ex.org/c?id=1]', 'x')[0].url, 'https://ex.org/c?id=1')

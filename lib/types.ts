@@ -19,6 +19,9 @@ export type RawSession = {
   fee: number | null
   quota: number | null
   deadline: string | null
+  start_time?: string | null // 第一天上課開始時間 HH:MM；原文沒寫就是 null
+  enrolled?: number | null // 官網公開的已報名人數
+  full?: boolean // 官網標示已額滿
   evidence?: string | null // AI 擷取時日期所在的原文片段（JSON），給審核頁對照
   flag?: string | null // 擷取端判定需要人工確認的原因
 }

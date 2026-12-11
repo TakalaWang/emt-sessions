@@ -92,12 +92,23 @@ CREATE TABLE IF NOT EXISTS email_log (
 );
 `
 
+// 既有資料表新增欄位：CREATE TABLE IF NOT EXISTS 不會幫舊資料庫補欄位，在這裡補
+const COLUMNS = [
+  ['sessions', 'start_time', 'TEXT'],
+  ['sessions', 'enrolled', 'INTEGER'],
+  ['sessions', 'full', 'INTEGER NOT NULL DEFAULT 0'],
+] as const
+
 export function openDb(path: string) {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   // web、collect、remind、backup 是不同行程共寫一個檔案：撞到寫入鎖時等最多 5 秒，不要直接失敗
   const db = new DatabaseSync(path, { timeout: 5000 })
   db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;')
   db.exec(SCHEMA)
+  for (const [table, column, type] of COLUMNS) {
+    const has = db.prepare(`SELECT 1 FROM pragma_table_info('${table}') WHERE name = ?`).get(column)
+    if (!has) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
+  }
   return db
 }
 

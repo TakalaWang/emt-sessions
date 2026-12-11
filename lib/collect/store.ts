@@ -14,13 +14,14 @@ export function storeRun(
   // ponytail: 同機構同日同縣市若有兩個不同模組，後者會蓋掉前者；真的遇到再把模組加進去重鍵
   const upsert = db.prepare(`
     INSERT INTO sessions (institution_id, source_id, url, title, level, category, module, start_date, end_date,
-      county, location, hours, fee, quota, deadline, method, status, pending_reason, evidence, reviewed,
-      first_seen_at, last_confirmed_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      county, location, hours, fee, quota, deadline, start_time, enrolled, full, method, status, pending_reason, evidence,
+      reviewed, first_seen_at, last_confirmed_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (institution_id, level, category, start_date, county) DO UPDATE SET
       source_id = excluded.source_id, url = excluded.url, title = excluded.title, module = excluded.module,
       end_date = excluded.end_date, location = excluded.location, hours = excluded.hours, fee = excluded.fee,
-      quota = excluded.quota, deadline = excluded.deadline, method = excluded.method, status = excluded.status,
+      quota = excluded.quota, deadline = excluded.deadline, start_time = excluded.start_time,
+      enrolled = excluded.enrolled, full = excluded.full, method = excluded.method, status = excluded.status,
       pending_reason = excluded.pending_reason, evidence = excluded.evidence, reviewed = excluded.reviewed,
       missing_count = 0, last_confirmed_at = excluded.last_confirmed_at
     RETURNING id`)
@@ -50,7 +51,8 @@ export function storeRun(
       const status = reviewed === 'rejected' ? 'removed' : reviewed === 'approved' || !reason ? 'published' : 'pending'
       const { id } = upsert.get(
         institutionId, sourceId, s.url, s.title, s.level, s.category, s.module, s.start_date, s.end_date,
-        s.county, s.location, s.hours, s.fee, s.quota, s.deadline, method,
+        s.county, s.location, s.hours, s.fee, s.quota, s.deadline, s.start_time ?? null, s.enrolled ?? null,
+        s.full || (s.enrolled != null && s.quota != null && s.enrolled >= s.quota) ? 1 : 0, method,
         status, reason, s.evidence ?? null, reviewed, now, now,
       ) as { id: number }
       seen.add(id)

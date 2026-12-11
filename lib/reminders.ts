@@ -59,10 +59,12 @@ const NEIGHBORS: Record<string, string[]> = {
   連江縣: ['臺北市', '新北市', '基隆市'],
 }
 
-// 推薦縣市未來三個月的繼續教育場次，最多五場；沒有就改列鄰近縣市
+// 推薦縣市未來三個月、還沒額滿的繼續教育場次，最多五場；沒有就改列鄰近縣市
 export function recommend(db: DatabaseSync, level: Level, county: string, today: string) {
   const find = (c: string) =>
-    searchSessions({ level, county: c, category: 'continuing', from: today, to: addMonths(today, 3) }, db, today)
+    searchSessions({ level, county: c, category: 'continuing', from: today, to: addMonths(today, 3) }, db, today).filter(
+      (s) => !s.full, // 已額滿的不推薦
+    )
   const own = find(county).slice(0, 5)
   if (own.length) return { sessions: own, nearby: false }
   const near = (NEIGHBORS[county] ?? []).flatMap(find).sort((a, b) => a.start_date.localeCompare(b.start_date))

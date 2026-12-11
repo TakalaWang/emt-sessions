@@ -10,7 +10,10 @@ const robots = new Map<string, string>()
 const BLOCKED_HOST = /(^|\.)ems\.mohw\.gov\.tw$/
 
 const DISALLOW_ALL = 'User-agent: *\nDisallow: /'
-const blocked = (u: URL) => !/^https?:$/.test(u.protocol) || BLOCKED_HOST.test(u.hostname)
+// 轉址到本機或內網位址一律不跟（收集程式跑在正式機上）。
+// ponytail: 只擋 IP 字面值與 localhost，不做 DNS 解析；來源都是人工整理的機構網站
+const PRIVATE_HOST = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|0\.|\[(::1?|f[cd]|fe80))/i
+const blocked = (u: URL) => !/^https?:$/.test(u.protocol) || BLOCKED_HOST.test(u.hostname) || PRIVATE_HOST.test(u.hostname)
 
 // 一律不自動跟轉址，由呼叫端逐跳檢查
 async function get(url: string) {

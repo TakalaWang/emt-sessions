@@ -165,7 +165,8 @@ async function callGemini(system: string, schema: object, input: { text?: string
         body,
         signal: AbortSignal.timeout(300_000),
       })
-      if (res.status === 429 && /PerDay/.test(await res.clone().text())) {
+      // 404：模型已下架或不開放給這把金鑰，當作用完換下一個
+      if (res.status === 404 || (res.status === 429 && /PerDay/.test(await res.clone().text()))) {
         exhausted.add(model)
         break
       }

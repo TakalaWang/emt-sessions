@@ -22,3 +22,9 @@ export async function approve(formData: FormData) {
 export async function reject(formData: FormData) {
   await review(formData, 'rejected')
 }
+
+export async function resolveReport(formData: FormData) {
+  if (!isAdmin((await headers()).get('authorization'))) throw new Error('需要管理者帳號')
+  getDb().prepare('UPDATE reports SET resolved_at = ? WHERE id = ?').run(new Date().toISOString(), Number(formData.get('id')))
+  revalidatePath('/admin')
+}

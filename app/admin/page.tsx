@@ -1,9 +1,13 @@
+import type { Metadata } from 'next'
 import { getDb } from '@/lib/db'
 import { mailUsage } from '@/lib/mail'
 import { todayTaipei } from '@/lib/dates'
 import { CATEGORY_LABEL, LEVEL_LABEL, type Category, type Level } from '@/lib/types'
 import { SubmitButton } from '@/components/submit-button'
-import { approve, reject } from './actions'
+import { REPORT_KINDS } from '@/lib/reports'
+import { approve, reject, resolveReport } from './actions'
+
+export const metadata: Metadata = { robots: { index: false } }
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +28,7 @@ type Pending = {
   evidence: string | null
   source_url: string
 }
+type Report = { id: number; kind: string; message: string; email: string | null; created_at: string; session_id: number | null; title: string | null; name: string | null; start_date: string | null; url: string | null }
 type FailedSource = { id: number; name: string; url: string; fail_count: number; last_error: string | null }
 
 export default function AdminPage() {
@@ -43,6 +48,13 @@ export default function AdminPage() {
     )
     .all(todayTaipei()) as Pending[]
   const usage = mailUsage(db)
+  const reports = db
+    .prepare(
+      `SELECT r.id, r.kind, r.message, r.email, r.created_at, r.session_id, x.title, x.start_date, x.url, i.name
+       FROM reports r LEFT JOIN sessions x ON x.id = r.session_id LEFT JOIN institutions i ON i.id = x.institution_id
+       WHERE r.resolved_at IS NULL ORDER BY r.created_at`,
+    )
+    .all() as Report[]
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:py-10">
@@ -50,6 +62,36 @@ export default function AdminPage() {
       <p className="text-sm">
         寄信用量：近 24 小時 {usage.day}/{usage.dailyLimit} 封，近 30 天 {usage.month}/{usage.monthlyLimit} 封
       </p>
+
+      <section className="space-y-2">
+        <h2 className="section-title">使用者回報（{reports.length}）</h2>
+        {reports.length === 0 && <p className="text-muted-foreground">沒有未處理的回報。</p>}
+        <ul className="divide-y">
+          {reports.map((r) => (
+            <li key={r.id} className="space-y-1 py-3 text-sm">
+              <div className="font-medium">
+                {REPORT_KINDS.find(([k]) => k === r.kind)?.[1] ?? r.kind}｜{r.created_at.slice(0, 10)}
+                {r.name && `｜${r.name} ${r.start_date}`}
+              </div>
+              {r.title && r.url && (
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="break-all">
+                  {r.title}
+                </a>
+              )}
+              <p className="whitespace-pre-wrap">{r.message}</p>
+              <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+                {r.email ? <a href={`mailto:${encodeURIComponent(r.email)}`}>{r.email}</a> : '未留 Email'}
+                <form action={resolveReport}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <SubmitButton size="sm" variant="outline">
+                    已處理
+                  </SubmitButton>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section className="space-y-2">
         <h2 className="section-title">抓取失敗的來源（{failed.length}）</h2>

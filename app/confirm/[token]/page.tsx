@@ -1,8 +1,11 @@
+import type { Metadata } from 'next'
 import { MailCheck, Unlink } from 'lucide-react'
 import { SubmitButton } from '@/components/submit-button'
 import { ResultPage } from '@/components/result-page'
 import { LinkButton } from '@/components/link-button'
 import { confirmAction } from '@/app/subscribe/actions'
+
+export const metadata: Metadata = { robots: { index: false } }
 
 // 用按鈕確認，而不是打開連結就生效：信箱的安全掃描會自動開連結
 export default async function ConfirmPage({ params, searchParams }: PageProps<'/confirm/[token]'>) {

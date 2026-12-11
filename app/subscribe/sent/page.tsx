@@ -1,7 +1,10 @@
+import type { Metadata } from 'next'
 import { MailCheck } from 'lucide-react'
 import { ResultPage } from '@/components/result-page'
 import { InfoTip } from '@/components/info-tip'
 import { LinkButton } from '@/components/link-button'
+
+export const metadata: Metadata = { robots: { index: false } }
 
 export default function SentPage() {
   return (

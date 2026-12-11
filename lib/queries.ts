@@ -44,6 +44,13 @@ export function getInstitution(id: number, db: DatabaseSync = getDb(), today = t
     | undefined
 }
 
+// 回報頁顯示被回報的是哪一場
+export function getSessionSummary(id: number, db: DatabaseSync = getDb()) {
+  return db
+    .prepare(`SELECT s.id, s.title, s.start_date, s.county, s.url, i.name AS institution_name FROM sessions s JOIN institutions i ON i.id = s.institution_id WHERE s.id = ?`)
+    .get(id) as { id: number; title: string; start_date: string; county: string; url: string; institution_name: string } | undefined
+}
+
 export type SessionRow = {
   id: number
   institution_id: number
@@ -59,6 +66,9 @@ export type SessionRow = {
   location: string | null
   hours: number | null
   fee: number | null
+  listed_fee: number | null
+  fee_per_day: number | null
+  fee_note: string | null
   quota: number | null
   enrolled: number | null
   full: number
@@ -89,10 +99,12 @@ export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), tod
   // ponytail: 上限 500 筆不分頁；全國一年的 EMT 場次超過這個數再加分頁
   return db
     .prepare(
-      `SELECT s.*, i.name AS institution_name,
+      `SELECT s.*, i.name AS institution_name, f.fee AS listed_fee, f.per_day AS fee_per_day, f.note AS fee_note,
          CAST(julianday(?) - julianday(substr(s.last_confirmed_at, 1, 10)) AS INTEGER) AS confirmed_days_ago
        FROM sessions s JOIN institutions i ON i.id = s.institution_id
+       LEFT JOIN fees f ON f.institution_id = s.institution_id AND f.level = s.level AND f.category = s.category
+         AND f.checked_at >= date(?, '-62 days')
        WHERE ${where.join(' AND ')} ORDER BY s.start_date, s.county LIMIT 500`,
     )
-    .all(today, ...args) as SessionRow[]
+    .all(today, today, ...args) as SessionRow[]
 }

@@ -1,4 +1,8 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
 import { Ban, Bot, CalendarClock, Globe, Sparkles, Users } from 'lucide-react'
+
+export const metadata: Metadata = { title: '關於與資料來源', alternates: { canonical: '/about' } }
 
 const HOW = [
   [CalendarClock, '每天讀取一次機構官網的公開課程頁，只記錄日期、地點、級別、名額等事實欄位；已開始的場次自動下架。'],
@@ -24,12 +28,11 @@ export default function AboutPage() {
           </li>
         ))}
       </ul>
-      {contact && (
-        <>
-          <h2 className="section-title">更正與下架</h2>
-          <p>資料有誤，或機構希望更正、下架場次，請來信 <a href={`mailto:${contact}`}>{contact}</a>。</p>
-        </>
-      )}
+      <h2 className="section-title">更正與下架</h2>
+      <p>
+        資料有誤請用<Link href="/report">回報表單</Link>告訴我們，每個場次下方也有「回報錯誤」。
+        {contact && <>機構希望更正或下架場次，也可以來信 <a href={`mailto:${contact}`}>{contact}</a>。</>}
+      </p>
       <h2 id="privacy" className="section-title">隱私權說明</h2>
       <ul className="list-disc space-y-1.5 pl-5">
         <li>查詢場次與機構目錄不需要提供任何資料。</li>
@@ -37,6 +40,7 @@ export default function AboutPage() {
         <li>這些資料只用來寄送確認信、管理連結與到期提醒，不提供給第三方。寄信透過外部寄信服務處理。</li>
         <li>信件底部的管理連結可以隨時修改、停止寄信或刪除全部資料；刪除後無法復原。</li>
         <li>寄送失敗（永久退信）或被標為垃圾信的地址會自動停止寄送。</li>
+        <li>回報錯誤時留下的 Email 只用來回覆該則回報，180 天後連同回報一起刪除。</li>
       </ul>
       <p className="mt-10 text-sm text-muted-foreground">
         查詢自己的受訓紀錄與證照效期：

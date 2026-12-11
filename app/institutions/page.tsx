@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Form from 'next/form'
 import Link from 'next/link'
 import { ViewTransition } from 'react'
@@ -11,6 +12,8 @@ import { FormPending } from '@/components/form-pending'
 import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
 import { LinkButton } from '@/components/link-button'
+
+export const metadata: Metadata = { title: '機構目錄', alternates: { canonical: '/institutions' } }
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v : undefined)
 const LEVEL_OPTIONS = Object.entries(LEVEL_LABEL)

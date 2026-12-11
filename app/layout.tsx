@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist } from "next/font/google";
 import { SiteNav } from "@/components/site-nav";
+import { siteUrl } from "@/lib/mail";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,9 +10,17 @@ const geistSans = Geist({
   subsets: ["latin"],
 });
 
+const DESCRIPTION =
+  "全國救護技術員（EMT-1、EMT-2、EMT-P）初訓與繼續教育（複訓）場次一次查，可依縣市、級別、日期篩選，附費用、名額與報名連結，並提供證照到期提醒。";
+
 export const metadata: Metadata = {
-  title: "EMT 場次查詢",
-  description: "全國 EMT 訓練與繼續教育場次彙整，報名請至各機構官網。",
+  metadataBase: new URL(siteUrl()),
+  title: { default: "EMT 場次查詢｜救護技術員初訓、複訓課程", template: "%s｜EMT 場次查詢" },
+  description: DESCRIPTION,
+  applicationName: "EMT 場次查詢",
+  openGraph: { type: "website", locale: "zh_TW", siteName: "EMT 場次查詢", description: DESCRIPTION },
+  // Google Search Console 驗證：在 .env 填 GOOGLE_SITE_VERIFICATION（HTML 標記驗證碼）
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -41,7 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div className="flex-1 pb-10">{children}</div>
         <footer className="mt-auto border-t">
           <p className="mx-auto max-w-5xl px-4 py-6 text-xs text-muted-foreground">
-            場次資料彙整自各機構官網，名額與報名狀態以官網為準。
+            場次資料彙整自各機構官網，名額與報名狀態以官網為準。資料有誤？<Link href="/report">回報錯誤</Link>
           </p>
         </footer>
       </body>

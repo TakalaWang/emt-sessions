@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Form from 'next/form'
 import Link from 'next/link'
 import { ViewTransition } from 'react'
@@ -11,6 +12,8 @@ import { FilterPanel } from '@/components/filter-panel'
 import { FormPending } from '@/components/form-pending'
 import { InfoTip } from '@/components/info-tip'
 import { SessionList } from '@/components/session-list'
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v : undefined)
 const LABELS: Record<string, (v: string) => string> = {

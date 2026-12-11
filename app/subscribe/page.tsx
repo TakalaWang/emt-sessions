@@ -1,9 +1,12 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BellRing, Mail, MailCheck, ShieldCheck } from 'lucide-react'
 import { mailEnabled } from '@/lib/mail'
 import { Notice } from '@/components/notice'
 import { LinkButton } from '@/components/link-button'
 import { SubscribeForm } from './subscribe-form'
+
+export const metadata: Metadata = { title: '證照到期提醒', alternates: { canonical: '/subscribe' } }
 
 // 寄信設定（mailEnabled）要在執行時判斷，不能在建置時固定成靜態頁
 export const dynamic = 'force-dynamic'

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { MailCheck, Trash2 } from 'lucide-react'
 import { SubmitButton } from '@/components/submit-button'
@@ -6,6 +7,8 @@ import { ResultPage } from '@/components/result-page'
 import { LinkButton } from '@/components/link-button'
 import { mailEnabled } from '@/lib/mail'
 import { resendManageLinkAction } from '@/app/subscribe/actions'
+
+export const metadata: Metadata = { robots: { index: false } }
 
 export default async function ResendPage({ searchParams }: PageProps<'/manage'>) {
   const { sent, deleted } = await searchParams

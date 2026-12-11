@@ -136,18 +136,19 @@ export class QuotaExhausted extends Error {
   }
 }
 
-export const geminiExtract: Extract = async (input, today) => {
+// 送一份文字或 PDF 給 Gemini，依 schema 回傳 JSON；場次擷取與費用擷取共用
+async function callGemini(system: string, schema: object, input: { text?: string; pdf?: Uint8Array }) {
   const key = process.env.GEMINI_API_KEY
   if (!key) throw new Error('沒有設定 GEMINI_API_KEY')
   const parts = input.pdf
     ? [{ inlineData: { mimeType: 'application/pdf', data: Buffer.from(input.pdf).toString('base64') } }]
     : [{ text: input.text ?? '' }]
   const body = JSON.stringify({
-    systemInstruction: { parts: [{ text: PROMPT(today) }] },
+    systemInstruction: { parts: [{ text: system }] },
     contents: [{ role: 'user', parts }],
     generationConfig: {
       responseMimeType: 'application/json',
-      responseJsonSchema: SCHEMA,
+      responseJsonSchema: schema,
       temperature: 0,
       // 擷取欄位不需要深度推理；低思考強度快很多，也比較省免費額度
       thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING ?? 'low' },
@@ -180,9 +181,52 @@ export const geminiExtract: Extract = async (input, today) => {
   const data = await res.json()
   const text = (data.candidates?.[0]?.content?.parts ?? []).map((p: { text?: string }) => p.text ?? '').join('')
   if (!text) throw new Error(`Gemini 沒有回傳內容：${data.candidates?.[0]?.finishReason ?? data.promptFeedback?.blockReason}`)
-  const parsed = JSON.parse(text)
-  if (!Array.isArray(parsed.sessions)) throw new Error('Gemini 回傳格式不符')
-  return { items: parsed.sessions, tokens: data.usageMetadata?.totalTokenCount ?? 0 }
+  return { json: JSON.parse(text), tokens: (data.usageMetadata?.totalTokenCount ?? 0) as number }
+}
+
+export const geminiExtract: Extract = async (input, today) => {
+  const { json, tokens } = await callGemini(PROMPT(today), SCHEMA, input)
+  if (!Array.isArray(json.sessions)) throw new Error('Gemini 回傳格式不符')
+  return { items: json.sessions, tokens }
+}
+
+const FEE_SCHEMA = {
+  type: 'object',
+  properties: {
+    fees: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          level: { type: 'string', enum: ['EMT-1', 'EMT-2', 'EMT-P'] },
+          category: { type: 'string', enum: ['training', 'continuing'] },
+          fee: { type: 'integer', description: '一般（原價、非會員）每人費用，新臺幣整數' },
+          per_day: { type: 'boolean', description: '費用是一天的價格（依天數計價）' },
+          note: { ...nullable('string'), description: '30 字內的優惠或計價說明' },
+        },
+        required: ['level', 'category', 'fee', 'per_day', 'note'],
+      },
+    },
+  },
+  required: ['fees'],
+}
+
+const FEE_PROMPT = `你從臺灣救護訓練機構的課程頁或簡章擷取「救護技術員（EMT）」課程的報名費用。
+規則：
+- 只收救護技術員課程：初級 EMT-1、中級 EMT-2、高級 EMT-P。BLS、ACLS、CPR、急救員等其他課程一律不收。
+- category：初訓、訓練課程為 training；複訓、繼續教育、回訓為 continuing。
+- fee 填一般價（原價、非會員、個人報名）的每人費用，新臺幣整數。沒有寫原價、只依開課前天數分段加價時，填最早報名那一段的價格。繼續教育以天計價時填一天的價格，per_day 填 true；否則 per_day 填 false。
+- note 用 30 字內簡述其他價格，例如「早鳥 8,500、學生 7,800」；沒有就填 null。不要寫帳號、電話、姓名、網址。
+- 證照工本費、補件費、會費、講義費不是課程費用，不要填。
+- 原文沒寫費用就回傳空陣列，不要推測。`
+
+export type FeeItem = { level: Level; category: Category; fee: number; per_day: boolean; note: string | null }
+export type ExtractFees = (input: { text?: string; pdf?: Uint8Array }) => Promise<{ items: FeeItem[]; tokens: number }>
+
+export const geminiFees: ExtractFees = async (input) => {
+  const { json, tokens } = await callGemini(FEE_PROMPT, FEE_SCHEMA, input)
+  if (!Array.isArray(json.fees)) throw new Error('Gemini 回傳格式不符')
+  return { items: json.fees, tokens }
 }
 
 const squash = (s: string) => s.replace(/\s+/g, '')

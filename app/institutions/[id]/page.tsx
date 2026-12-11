@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ViewTransition } from 'react'
@@ -8,8 +9,20 @@ import { SessionList } from '@/components/session-list'
 import { EmptyState } from '@/components/empty-state'
 import { InfoTip } from '@/components/info-tip'
 import { LinkButton } from '@/components/link-button'
+import { jsonLdHtml, sessionsJsonLd } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata({ params }: PageProps<'/institutions/[id]'>): Promise<Metadata> {
+  const id = Number((await params).id)
+  const inst = Number.isInteger(id) ? getInstitution(id) : undefined
+  if (!inst) return {}
+  return {
+    title: `${inst.name} EMT 課程場次`,
+    description: `${inst.name}（${inst.county}）近期的救護技術員初訓、繼續教育場次、費用與報名連結。`,
+    alternates: { canonical: `/institutions/${inst.id}` },
+  }
+}
 
 export default async function InstitutionPage({ params }: PageProps<'/institutions/[id]'>) {
   const id = Number((await params).id)
@@ -42,6 +55,9 @@ export default async function InstitutionPage({ params }: PageProps<'/institutio
           )}
         </div>
       </div>
+      {rows.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(sessionsJsonLd(inst, rows)) }} />
+      )}
       {inst.mode === 'link_only' ? (
         <EmptyState icon={Globe} title="這家機構的場次請至官網查看">{website}</EmptyState>
       ) : rows.length === 0 ? (

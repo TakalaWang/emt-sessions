@@ -191,6 +191,7 @@ export function purgeStale(db: DatabaseSync, now: string) {
   db.prepare('DELETE FROM confirmations WHERE expires_at < ?').run(now)
   db.prepare('DELETE FROM email_log WHERE sent_at < ?').run(ago(1))
   db.prepare('DELETE FROM mail_sends WHERE sent_at < ?').run(ago(31))
+  db.prepare('DELETE FROM reports WHERE created_at < ?').run(ago(180))
 }
 
 export function stopByEmail(db: DatabaseSync, email: string, reason: string, now: string) {

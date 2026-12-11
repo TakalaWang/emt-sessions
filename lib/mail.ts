@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto'
 import type { DatabaseSync } from 'node:sqlite'
 import { getDb } from './db.ts'
 
-export type Mail = { to: string; subject: string; text: string; html?: string; headers?: Record<string, string> }
+export type Mail = { to: string; subject: string; text: string; html?: string; headers?: Record<string, string>; replyTo?: string }
 
 // Resend 免費方案每天 100 封、每月 3,000 封；上限設低一點，留空間給告警信
 const DAILY_LIMIT = Number(process.env.MAIL_DAILY_LIMIT ?? 80)
@@ -49,7 +49,7 @@ async function deliver(mail: Mail): Promise<void> {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ from: process.env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers }),
+    body: JSON.stringify({ from: process.env.MAIL_FROM, to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, headers: mail.headers, reply_to: mail.replyTo }),
     signal: AbortSignal.timeout(30_000),
   })
   if (!res.ok) throw new Error(`寄信失敗 HTTP ${res.status}：${(await res.text()).slice(0, 200)}`)

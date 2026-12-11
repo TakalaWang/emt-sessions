@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { ViewTransition } from 'react'
-import { Banknote, Clock, ExternalLink, MapPin, SearchX, Sparkles, Users } from 'lucide-react'
+import { Banknote, Clock, ExternalLink, Flag, MapPin, SearchX, Sparkles, Users } from 'lucide-react'
 import { LinkButton } from '@/components/link-button'
 import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
@@ -92,18 +92,33 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                         {r.hours != null && (
                           <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{r.hours} 小時</span>
                         )}
-                        {r.fee != null && (
+                        {r.fee != null ? (
                           <span className="inline-flex items-center gap-1"><Banknote aria-hidden className="size-3.5" />NT${r.fee.toLocaleString('zh-TW')}</span>
+                        ) : (
+                          r.listed_fee != null && (
+                            <span className="inline-flex items-center gap-0.5">
+                              <span className="inline-flex items-center gap-1"><Banknote aria-hidden className="size-3.5" />NT${r.listed_fee.toLocaleString('zh-TW')}{r.fee_per_day ? '／天' : ''}</span>
+                              <InfoTip label="費用說明">
+                                機構公告的{r.category === 'training' ? '初訓' : '複訓'}價格{r.fee_note ? `（${r.fee_note}）` : ''}，每月更新，實際以官網為準。
+                              </InfoTip>
+                            </span>
+                          )
                         )}
                         <Seats r={r} />
                       </div>
                       {/* 每天都會重新確認；超過 3 天沒確認到（來源暫時讀不到）才提示 */}
-                      {r.confirmed_days_ago > 3 && (
-                        <div className="inline-flex items-center gap-1 text-xs text-amber-ink">
-                          <Clock aria-hidden className="size-3" />
-                          {r.confirmed_days_ago} 天前確認
-                        </div>
-                      )}
+                      <div className="flex flex-wrap items-center gap-x-3 text-xs">
+                        {r.confirmed_days_ago > 3 && (
+                          <span className="inline-flex items-center gap-1 text-amber-ink">
+                            <Clock aria-hidden className="size-3" />
+                            {r.confirmed_days_ago} 天前確認
+                          </span>
+                        )}
+                        <Link href={`/report?session=${r.id}`} rel="nofollow" prefetch={false} className="inline-flex items-center gap-1 text-muted-foreground! no-underline! hover:text-foreground! hover:underline!">
+                          <Flag aria-hidden className="size-3" />
+                          回報錯誤
+                        </Link>
+                      </div>
                     </div>
                     {/* 手機：右上角圖示按鈕；電腦：文字按鈕 */}
                     <LinkButton href={r.url} external variant="outline" size="icon-sm" className="self-start sm:hidden" aria-label="前往報名（另開視窗）">

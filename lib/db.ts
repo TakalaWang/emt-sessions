@@ -80,6 +80,28 @@ CREATE TABLE IF NOT EXISTS reminders (
   sent_at TEXT NOT NULL,
   UNIQUE (certificate_id, kind)
 );
+-- 機構公告價：多數機構的初訓、複訓是固定價，每月一號從 data/fee-pages.tsv 列的頁面重讀
+CREATE TABLE IF NOT EXISTS fees (
+  institution_id INTEGER NOT NULL REFERENCES institutions (id),
+  level TEXT NOT NULL CHECK (level IN ('EMT-1', 'EMT-2', 'EMT-P')),
+  category TEXT NOT NULL CHECK (category IN ('training', 'continuing')),
+  fee INTEGER NOT NULL,
+  per_day INTEGER NOT NULL DEFAULT 0,
+  note TEXT,
+  url TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  PRIMARY KEY (institution_id, level, category)
+);
+-- 使用者回報的資料錯誤；回覆用的 Email 選填，180 天後連同回報一起刪除
+CREATE TABLE IF NOT EXISTS reports (
+  id INTEGER PRIMARY KEY,
+  session_id INTEGER,
+  kind TEXT NOT NULL,
+  message TEXT NOT NULL,
+  email TEXT,
+  created_at TEXT NOT NULL,
+  resolved_at TEXT
+);
 CREATE TABLE IF NOT EXISTS mail_sends (
   id INTEGER PRIMARY KEY,
   sent_at TEXT NOT NULL

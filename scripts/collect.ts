@@ -3,7 +3,8 @@ import { decodeHtml, politeFetch, politeFetchRaw } from '../lib/collect/fetch.ts
 import { storeRun } from '../lib/collect/store.ts'
 import { collect as angelWings } from '../lib/collect/angel-wings.ts'
 import { collect as redCross } from '../lib/collect/redcross.ts'
-import { emtLinks, fingerprint, inlineLinks, geminiExtract, htmlToText, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
+import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
+import { readFeePages, refreshFees } from '../lib/collect/fees.ts'
 import { plusOneYear, todayTaipei } from '../lib/dates.ts'
 import { sendMail, siteUrl } from '../lib/mail.ts'
 import { layout } from '../lib/mail-layout.ts'
@@ -105,6 +106,15 @@ for (const src of sources) {
     }
     mark.run(now, 'failed', String(e), null, src.id)
     console.error(`✗ ${src.name}：${e}`)
+  }
+}
+
+// 機構公告價變動很少，每月一號才重讀（手動更新：scripts/fees.ts）
+if (today.endsWith('-01') && !quotaOut) {
+  try {
+    tokensUsed += await refreshFees(db, readFeePages(), politeFetchRaw, geminiFees, new Date().toISOString())
+  } catch (e) {
+    console.error(`… 費用更新中斷：${e}`)
   }
 }
 

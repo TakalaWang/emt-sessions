@@ -18,10 +18,9 @@ export const FORM_ERRORS = {
   level: '請選擇證照級別',
   date: '請填寫正確的到期日',
   past: '到期日已過，無法提醒，請確認年份',
-  county: '請選擇推薦場次的縣市',
+  county: '請選擇縣市',
   send: '確認信寄送失敗，請稍後再試',
 }
-export const isFormError = (s: unknown): s is string => Object.values(FORM_ERRORS).includes(s as string)
 
 const newToken = () => randomBytes(32).toString('base64url')
 const minutesLater = (now: string, m: number) => new Date(Date.parse(now) + m * 60_000).toISOString()

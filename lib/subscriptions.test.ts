@@ -17,7 +17,7 @@ test('checkCert', () => {
   assert.equal(checkCert(cert, '2026-12-10'), null)
   assert.equal(checkCert({ ...cert, level: 'BLS' }), '請選擇證照級別')
   assert.equal(checkCert({ ...cert, expiry_date: '2027-13-40' }), '請填寫正確的到期日')
-  assert.equal(checkCert({ ...cert, county: '火星' }), '請選擇推薦場次的縣市')
+  assert.equal(checkCert({ ...cert, county: '火星' }), '請選擇縣市')
   assert.equal(checkCert({ ...cert, expiry_date: '2026-12-10' }, '2026-12-10'), '到期日已過，無法提醒，請確認年份')
   assert.equal(checkCert({ ...cert, expiry_date: '2026-12-11' }, '2026-12-10'), null)
 })

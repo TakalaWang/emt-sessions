@@ -10,15 +10,24 @@ import {
 
 const field = (fd: FormData, name: string) => String(fd.get(name) ?? '').trim()
 
-export async function subscribeAction(fd: FormData) {
+export type SubscribeState = { error: string; values: Record<string, string>; n: number } | null
+
+// 驗證失敗時把使用者填的值帶回去，表單不會被清空
+export async function subscribeAction(prev: SubscribeState, fd: FormData): Promise<SubscribeState> {
   if (!mailEnabled()) redirect('/subscribe')
   const email = normalizeEmail(field(fd, 'email'))
   const cert = certFrom(fd)
+  const fail = (error: string) => ({
+    error,
+    values: { email: field(fd, 'email'), level: cert.level, expiry_date: cert.expiry_date, county: cert.county },
+    n: (prev?.n ?? 0) + 1,
+  })
   const error = isEmail(email) ? checkCert(cert) : FORM_ERRORS.email
-  if (error) redirect(`/subscribe?error=${encodeURIComponent(error)}`)
+  if (error) return fail(error)
   const token = subscribe(getDb(), email, cert, new Date().toISOString())
   // 超過當日上限時不寄信，但畫面一樣，避免被拿來探測或轟炸信箱
   if (token) {
+    let sent = true
     try {
       await sendMail({
         to: email,
@@ -31,8 +40,9 @@ export async function subscribeAction(fd: FormData) {
       })
     } catch (e) {
       console.error(e)
-      redirect(`/subscribe?error=${encodeURIComponent(FORM_ERRORS.send)}`)
+      sent = false
     }
+    if (!sent) return fail(FORM_ERRORS.send)
   }
   redirect('/subscribe/sent')
 }

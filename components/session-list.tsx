@@ -1,72 +1,125 @@
 import Link from 'next/link'
-import Button from '@/components/smoothui/smooth-button'
-import { AnimatedItem } from '@/components/animated-list'
+import { ViewTransition } from 'react'
+import { Banknote, Clock, ExternalLink, MapPin, SearchX, Sparkles, Users } from 'lucide-react'
+import { LinkButton } from '@/components/link-button'
+import { InfoTip } from '@/components/info-tip'
+import { EmptyState } from '@/components/empty-state'
 import type { SessionRow } from '@/lib/queries'
 import { CATEGORY_LABEL, LEVEL_LABEL } from '@/lib/types'
-import { todayTaipei } from '@/lib/dates'
 
 const WEEKDAY = '日一二三四五六'
-// 'YYYY-MM-DD' → 月、日、星期（日期字串本身就是台灣日期，用 UTC 解析避免時區位移）
-function parts(iso: string) {
-  const d = new Date(`${iso}T00:00:00Z`)
-  return { month: d.getUTCMonth() + 1, day: d.getUTCDate(), weekday: WEEKDAY[d.getUTCDay()] }
+// 'YYYY-MM-DD' 是台灣日期，用 UTC 解析避免時區位移
+const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T00:00:00Z`).getUTCDay()]
+
+function groupByMonth(rows: SessionRow[]) {
+  const groups = new Map<string, SessionRow[]>()
+  for (const r of rows) {
+    const key = r.start_date.slice(0, 7)
+    groups.set(key, [...(groups.get(key) ?? []), r])
+  }
+  return [...groups]
+}
+
+// 報名狀態：額滿 > 已報名 N／M > 名額 M
+function Seats({ r }: { r: SessionRow }) {
+  if (r.full) return <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive-ink">已額滿</span>
+  if (r.enrolled == null && r.quota == null) return null
+  return (
+    <span className="inline-flex items-center gap-1">
+      <Users aria-hidden className="size-3.5" />
+      {r.enrolled != null && r.quota != null ? `已報名 ${r.enrolled}／${r.quota}` : r.enrolled != null ? `已報名 ${r.enrolled}` : `名額 ${r.quota}`}
+    </span>
+  )
 }
 
 // inInstitution：在機構頁裡，不再重複顯示（連回自己的）機構名稱
 export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inInstitution?: boolean }) {
   if (rows.length === 0) {
     return (
-      <div className="panel px-6 py-10 text-center">
-        <p className="font-medium">沒有符合的場次</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          試試放寬縣市或日期。不少機構只在自家網站公告場次，可到<Link href="/institutions">機構目錄</Link>查看。
-        </p>
+      <div data-results>
+        <EmptyState icon={SearchX} title="沒有符合的場次">
+          {!inInstitution && (
+            <>
+              <LinkButton href="/" size="sm" scroll={false}>清除條件</LinkButton>
+              <LinkButton href="/institutions" size="sm" variant="ghost">機構目錄</LinkButton>
+            </>
+          )}
+        </EmptyState>
       </div>
     )
   }
   return (
-    <ul className="panel divide-y overflow-hidden">
-      {rows.map((r, i) => {
-        const s = parts(r.start_date)
-        const multi = r.end_date && r.end_date !== r.start_date
-        const meta = [multi && `至 ${r.end_date}`, r.hours != null && `${r.hours} 小時`, r.fee != null && `NT$${r.fee.toLocaleString('zh-TW')}`].filter(Boolean)
-        return (
-          <AnimatedItem key={r.id} index={i} className="grid grid-cols-[3.5rem_1fr] gap-x-4 gap-y-3 px-4 py-4 sm:grid-cols-[3.5rem_1fr_auto] sm:items-center sm:px-5">
-            <div className="text-center leading-none" aria-label={`${r.start_date} 星期${s.weekday}`}>
-              <div className="text-xs text-muted-foreground">{s.month} 月</div>
-              <div className="mt-1 text-2xl font-semibold tabular-nums">{s.day}</div>
-              <div className="mt-1 text-xs text-muted-foreground">週{s.weekday}</div>
-            </div>
-            <div className="min-w-0 space-y-1.5">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-medium">
-                  {LEVEL_LABEL[r.level]}{CATEGORY_LABEL[r.category]}
-                  {r.module && <span className="text-muted-foreground">（{r.module}）</span>}
-                </span>
-                <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
-                  {r.county}
-                </span>
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {!inInstitution && <Link href={`/institutions/${r.institution_id}`}>{r.institution_name}</Link>}
-                {!inInstitution && meta.length > 0 && ' · '}
-                {meta.join(' · ')}
-              </div>
-              <div className="text-xs text-muted-foreground">
-                資料更新 {todayTaipei(new Date(r.last_confirmed_at))}
-                {r.method === 'ai' && ' · AI 整理，以官網為準'}
-              </div>
-            </div>
-            <Button asChild variant="outline" size="sm" className="col-start-2 justify-self-start sm:col-start-3">
-              <a href={r.url} target="_blank" rel="noopener noreferrer" data-slot="link-button">
-                前往報名
-                <span aria-hidden>↗</span>
-                <span className="sr-only">（另開視窗）</span>
-              </a>
-            </Button>
-          </AnimatedItem>
-        )
-      })}
-    </ul>
+    <div data-results className="space-y-6">
+      {groupByMonth(rows).map(([month, items]) => (
+        <section key={month} aria-labelledby={`m-${month}`}>
+          {/* 月份標題：往下捲時固定在上方（電腦版頁首也是固定的，所以往下讓開） */}
+          <h2 id={`m-${month}`} className="sticky top-0 z-[5] -mx-1 mb-2 bg-background/90 px-1 py-2 text-sm font-medium text-muted-foreground backdrop-blur sm:top-[calc(3.75rem+1px)]">
+            {Number(month.slice(0, 4))} 年 {Number(month.slice(5))} 月 · {items.length} 場
+          </h2>
+          <ul className="panel divide-y overflow-hidden">
+            {items.map((r) => {
+              const multi = r.end_date && r.end_date !== r.start_date
+              return (
+                <ViewTransition key={r.id} name={`s-${r.id}`} enter="vt-in" exit="vt-out">
+                  <li className="grid grid-cols-[2.75rem_1fr_auto] gap-x-3 px-4 py-3.5 sm:grid-cols-[3rem_1fr_auto] sm:items-center sm:gap-x-4 sm:px-5">
+                    <div className="text-center leading-none" aria-label={`${r.start_date} 星期${weekday(r.start_date)}`}>
+                      <div className="text-2xl font-semibold tabular-nums">{Number(r.start_date.slice(8))}</div>
+                      <div className="mt-1 text-xs text-muted-foreground">週{weekday(r.start_date)}</div>
+                    </div>
+                    <div className="min-w-0 space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="font-medium">
+                          {LEVEL_LABEL[r.level]}{CATEGORY_LABEL[r.category]}
+                          {r.module && <span className="text-muted-foreground">（{r.module}）</span>}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                          <MapPin aria-hidden className="size-3" />
+                          {r.county}
+                        </span>
+                        {r.method === 'ai' && (
+                          <span className="inline-flex items-center gap-0.5">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                              <Sparkles aria-hidden className="size-3" />
+                              AI
+                            </span>
+                            <InfoTip label="AI 整理的說明">由 AI 從官網公告整理，日期與名額請以官網為準。</InfoTip>
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                        {!inInstitution && <Link href={`/institutions/${r.institution_id}`}>{r.institution_name}</Link>}
+                        {multi && <span>至 {r.end_date}</span>}
+                        {r.hours != null && (
+                          <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{r.hours} 小時</span>
+                        )}
+                        {r.fee != null && (
+                          <span className="inline-flex items-center gap-1"><Banknote aria-hidden className="size-3.5" />NT${r.fee.toLocaleString('zh-TW')}</span>
+                        )}
+                        <Seats r={r} />
+                      </div>
+                      {/* 每天都會重新確認；超過 3 天沒確認到（來源暫時讀不到）才提示 */}
+                      {r.confirmed_days_ago > 3 && (
+                        <div className="inline-flex items-center gap-1 text-xs text-amber-ink">
+                          <Clock aria-hidden className="size-3" />
+                          {r.confirmed_days_ago} 天前確認
+                        </div>
+                      )}
+                    </div>
+                    {/* 手機：右上角圖示按鈕；電腦：文字按鈕 */}
+                    <LinkButton href={r.url} external variant="outline" size="icon-sm" className="self-start sm:hidden" aria-label="前往報名（另開視窗）">
+                      <ExternalLink aria-hidden />
+                    </LinkButton>
+                    <LinkButton href={r.url} external variant="outline" size="sm" className="hidden sm:inline-flex">
+                      前往報名
+                      <ExternalLink aria-hidden />
+                    </LinkButton>
+                  </li>
+                </ViewTransition>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
   )
 }

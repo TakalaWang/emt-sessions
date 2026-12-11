@@ -1,37 +1,52 @@
 import Link from 'next/link'
-import { SubmitButton } from '@/components/submit-button'
-import { TextField } from '@/components/text-field'
-import { CertFields } from '@/components/cert-fields'
+import { BellRing, Mail, MailCheck, ShieldCheck } from 'lucide-react'
 import { mailEnabled } from '@/lib/mail'
-import { isFormError } from '@/lib/subscriptions'
-import { subscribeAction } from './actions'
+import { Notice } from '@/components/notice'
+import { LinkButton } from '@/components/link-button'
+import { SubscribeForm } from './subscribe-form'
 
-export default async function SubscribePage({ searchParams }: PageProps<'/subscribe'>) {
-  const { error } = await searchParams
+// 寄信設定（mailEnabled）要在執行時判斷，不能在建置時固定成靜態頁
+export const dynamic = 'force-dynamic'
+
+const STEPS = [
+  [Mail, '填 Email 與證照'],
+  [MailCheck, '開信確認訂閱'],
+  [BellRing, '到期前 1 年、6 個月、3 個月提醒'],
+] as const
+
+export default function SubscribePage() {
   if (!mailEnabled()) {
     return (
       <main className="mx-auto max-w-xl space-y-6 px-4 py-8 sm:py-10">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">證照到期提醒</h1>
-        <p role="status" className="rounded-lg border border-primary/20 bg-accent px-4 py-3 text-sm text-accent-foreground">到期提醒功能即將開放，目前還不能訂閱。場次查詢與機構目錄可以正常使用。</p>
+        <h1 className="page-title">證照到期提醒</h1>
+        <Notice>到期提醒功能即將開放，目前還不能訂閱。場次查詢與機構目錄可以正常使用。</Notice>
       </main>
     )
   }
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">證照到期提醒</h1>
-      <p className="text-sm text-muted-foreground">
-        登記證照到期日，我們會在到期前 1 年、6 個月、3 個月寄 Email 提醒您，並附上推薦縣市近期的繼續教育場次。不需要註冊帳號。
-      </p>
-      {isFormError(error) && <p role="alert" className="rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
-      <form action={subscribeAction} className="panel grid gap-4 p-5">
-        <TextField label="Email" type="email" name="email" required autoComplete="email" />
-        <CertFields />
-        <SubmitButton>寄確認信</SubmitButton>
-      </form>
-      <p className="text-sm text-muted-foreground">
-        我們只用這些資料寄送提醒，不需要姓名、身分證字號或證號，可隨時刪除。詳見<Link href="/about#privacy">隱私權說明</Link>。
-        已經訂閱過？<Link href="/manage">重寄管理連結</Link>
-      </p>
+      <div className="space-y-3">
+        <h1 className="page-title">證照到期提醒</h1>
+        <p className="text-muted-foreground">提醒信會附上您所在縣市近期的繼續教育場次，不需要註冊帳號。</p>
+      </div>
+      <ol className="grid gap-2 sm:grid-cols-3">
+        {STEPS.map(([Icon, text], i) => (
+          <li key={text} className="flex items-center gap-2.5 rounded-lg bg-muted px-3 py-2.5 text-sm sm:flex-col sm:items-start sm:gap-2">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-card text-accent-foreground shadow-xs">
+              <Icon aria-hidden className="size-4" />
+            </span>
+            <span><span className="sr-only">第 {i + 1} 步：</span>{text}</span>
+          </li>
+        ))}
+      </ol>
+      <SubscribeForm />
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <ShieldCheck aria-hidden className="size-4 text-accent-foreground" />
+          不收姓名、身分證、證號 · <Link href="/about#privacy">隱私權說明</Link>
+        </span>
+        <LinkButton href="/manage" variant="ghost" size="sm">已訂閱？重寄管理連結</LinkButton>
+      </div>
     </main>
   )
 }

@@ -17,7 +17,7 @@ export function CertFields(props: { level?: string; expiry?: string; county?: st
         options={Object.entries(LEVEL_LABEL).map(([v, t]) => [v, `${t}救護技術員（${v}）`] as const)}
       />
       <TextField label="證照到期日" type="date" name="expiry_date" required min={todayTaipei(new Date())} defaultValue={props.expiry} />
-      <SelectField label="推薦場次的縣市" name="county" value={props.county} placeholder="請選擇" required options={COUNTIES.map((c) => [c, c] as const)} />
+      <SelectField label="縣市" tip="提醒信會附上這個縣市近期的繼續教育場次" name="county" value={props.county} placeholder="請選擇" required options={COUNTIES.map((c) => [c, c] as const)} />
     </>
   )
 }

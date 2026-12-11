@@ -19,8 +19,9 @@ function owner(fd: FormData) {
   return { token, sub: data.sub }
 }
 
+// t：每次動作都不同，連續兩次相同訊息（例如連刪兩張證照）也會重新顯示提示
 const back = (token: string, msg: string, kind: 'msg' | 'error' = 'msg') =>
-  redirect(`/manage/${token}?${kind}=${encodeURIComponent(msg)}`)
+  redirect(`/manage/${token}?${kind}=${encodeURIComponent(msg)}&t=${Date.now()}`)
 
 export async function addCertAction(fd: FormData) {
   const { token, sub } = owner(fd)

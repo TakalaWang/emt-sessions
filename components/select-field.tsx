@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react'
 import Select from '@/components/smoothui/select'
+import { InfoTip } from '@/components/info-tip'
 
 // SmoothUI Select + 標籤。值由 Select 內的隱藏欄位隨表單送出（伺服器端 checkCert 仍會再檢查）。
 // 值存在這裡：換頁後網址條件改變時跟著更新，不必重建整張表單（重建會讓鍵盤焦點跑回頁首）
@@ -14,6 +15,7 @@ export function SelectField(props: {
   allowEmpty?: boolean
   autoSubmit?: boolean
   required?: boolean
+  tip?: string
 }) {
   const id = useId()
   const [value, setValue] = useState(props.value ?? '')
@@ -25,7 +27,10 @@ export function SelectField(props: {
   const options = props.options.map(([value, label]) => ({ value, label }))
   return (
     <div className="relative flex w-full flex-col gap-1.5">
-      <span id={id} className="text-sm font-medium leading-none">{props.label}</span>
+      <span className="flex h-3.5 items-center gap-1">
+        <span id={id} className="text-sm font-medium leading-none">{props.label}</span>
+        {props.tip && <InfoTip label={`${props.label}說明`}>{props.tip}</InfoTip>}
+      </span>
       <Select
         aria-labelledby={id}
         name={props.name}

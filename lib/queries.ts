@@ -65,6 +65,7 @@ export type SessionRow = {
   start_time: string | null
   method: 'parser' | 'ai'
   last_confirmed_at: string
+  confirmed_days_ago: number
 }
 
 type SessionFilter = {
@@ -88,8 +89,10 @@ export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), tod
   // ponytail: 上限 500 筆不分頁；全國一年的 EMT 場次超過這個數再加分頁
   return db
     .prepare(
-      `SELECT s.*, i.name AS institution_name FROM sessions s JOIN institutions i ON i.id = s.institution_id
+      `SELECT s.*, i.name AS institution_name,
+         CAST(julianday(?) - julianday(substr(s.last_confirmed_at, 1, 10)) AS INTEGER) AS confirmed_days_ago
+       FROM sessions s JOIN institutions i ON i.id = s.institution_id
        WHERE ${where.join(' AND ')} ORDER BY s.start_date, s.county LIMIT 500`,
     )
-    .all(...args) as SessionRow[]
+    .all(today, ...args) as SessionRow[]
 }

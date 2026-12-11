@@ -1,16 +1,19 @@
-import Link from 'next/link'
+import { MailCheck } from 'lucide-react'
+import { ResultPage } from '@/components/result-page'
+import { InfoTip } from '@/components/info-tip'
+import { LinkButton } from '@/components/link-button'
 
 export default function SentPage() {
   return (
-    <main className="mx-auto max-w-xl space-y-4 px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">請到信箱收確認信</h1>
-      <p>確認信的連結 15 分鐘內有效。開啟連結並按「確認訂閱」後，提醒才會生效。</p>
-      <p className="text-sm text-muted-foreground">
-        幾分鐘後還沒收到，請檢查垃圾郵件匣。同一個 Email 一天最多寄 5 封信，超過請隔天再試。
+    <ResultPage
+      icon={MailCheck}
+      title="請到信箱收確認信"
+      actions={<LinkButton href="/subscribe" variant="ghost" size="sm">Email 填錯了？重新填寫</LinkButton>}
+    >
+      <p>
+        15 分鐘內開啟信中的連結並按「確認訂閱」，提醒才會生效。
+        <InfoTip label="收不到信？">幾分鐘後還沒收到，請檢查垃圾郵件匣。同一個 Email 一天最多寄 5 封信，超過請隔天再試。</InfoTip>
       </p>
-      <p className="text-sm text-muted-foreground">
-        Email 填錯了，或連結已過期？請<Link href="/subscribe">重新填寫</Link>。
-      </p>
-    </main>
+    </ResultPage>
   )
 }

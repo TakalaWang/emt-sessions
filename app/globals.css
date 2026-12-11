@@ -9,19 +9,6 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
   --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -120,20 +107,7 @@
   --border: oklch(0.92 0.005 160);
   --input: oklch(0.62 0.008 160);
   --ring: oklch(0.52 0.13 155);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
   --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
   --amber: oklch(0.77 0.16 75);
   --amber-fg: oklch(0.16 0 0);
   --amber-hover: oklch(0.71 0.17 70);
@@ -170,73 +144,6 @@
   --smooth-1000: oklch(0.16 0 0);
 }
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
-  --amber: oklch(0.8 0.15 75);
-  --amber-fg: oklch(0.2 0 0);
-  --amber-hover: oklch(0.85 0.14 72);
-  --amber-ink: oklch(0.8 0.15 75);
-  --blue: oklch(0.56 0.2 256);
-  --blue-fg: #fff;
-  --blue-hover: oklch(0.5 0.2 256);
-  --blue-ink: oklch(0.7 0.15 256);
-  --brand-ink: oklch(0.72 0.2 352.53);
-  --destructive-fg: oklch(0.2 0 0);
-  --destructive-ink: oklch(0.704 0.191 22.216);
-  --green: oklch(0.73 0.16 152);
-  --green-fg: oklch(0.2 0 0);
-  --green-hover: oklch(0.79 0.15 152);
-  --green-ink: oklch(0.73 0.16 152);
-  --info: oklch(0.56 0.2 256);
-  --info-foreground: #fff;
-  --success: oklch(0.73 0.16 152);
-  --success-foreground: oklch(0.2 0 0);
-  --thumb: #fff;
-  --warning: oklch(0.8 0.15 75);
-  --warning-foreground: oklch(0.2 0 0);
-  --smooth-50: oklch(0.16 0 0);
-  --smooth-100: oklch(0.21 0 0);
-  --smooth-200: oklch(0.25 0 0);
-  --smooth-300: oklch(0.3 0 0);
-  --smooth-400: oklch(0.36 0 0);
-  --smooth-500: oklch(0.41 0 0);
-  --smooth-600: oklch(0.47 0 0);
-  --smooth-700: oklch(0.55 0 0);
-  --smooth-800: oklch(0.66 0 0);
-  --smooth-900: oklch(0.74 0 0);
-  --smooth-950: oklch(0.85 0 0);
-  --smooth-1000: oklch(0.96 0 0);
-}
 
 @layer base {
   * {
@@ -310,4 +217,53 @@
 }
 button[data-variant="default"]:hover {
   background: var(--primary-hover);
+}
+/* 頁面與區塊標題：全站同一套字級 */
+@utility page-title {
+  @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+}
+@utility section-title {
+  @apply text-lg font-semibold;
+}
+
+/* 篩選面板只在手機上收合；電腦版蓋過 Collapsible 收合時加的 hidden。
+   preflight 的 [hidden] 是 base 層裡的 !important，要在同一層用更高的權重才蓋得過 */
+@layer base {
+  @media (width >= 40rem) {
+    [data-filter-panel][hidden] {
+      display: block !important;
+    }
+  }
+}
+
+/* 換篩選條件時，結果區先變淡，等伺服器回應 */
+[data-results] {
+  @apply transition-opacity duration-150 ease-out;
+}
+main:has(form[data-pending]) [data-results] {
+  @apply opacity-50;
+}
+
+/* ViewTransition：列表進出淡入淡出，留下的列平滑移位 */
+::view-transition-old(.vt-out) {
+  animation: 150ms ease-out both vt-fade reverse;
+}
+::view-transition-new(.vt-in) {
+  animation: 200ms ease-out 50ms both vt-fade;
+}
+::view-transition-group(*) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.25, 1, 0.5, 1);
+}
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

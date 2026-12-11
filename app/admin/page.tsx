@@ -46,13 +46,13 @@ export default function AdminPage() {
 
   return (
     <main className="mx-auto max-w-5xl space-y-8 px-4 py-8 sm:py-10">
-      <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">審核</h1>
+      <h1 className="page-title">審核</h1>
       <p className="text-sm">
         寄信用量：近 24 小時 {usage.day}/{usage.dailyLimit} 封，近 30 天 {usage.month}/{usage.monthlyLimit} 封
       </p>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">抓取失敗的來源（{failed.length}）</h2>
+        <h2 className="section-title">抓取失敗的來源（{failed.length}）</h2>
         {failed.length === 0 && <p className="text-muted-foreground">沒有失敗的來源。</p>}
         <ul className="divide-y">
           {failed.map((f) => (
@@ -70,7 +70,7 @@ export default function AdminPage() {
       </section>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">待審核場次（{pending.length}）</h2>
+        <h2 className="section-title">待審核場次（{pending.length}）</h2>
         {pending.length === 0 && <p className="text-muted-foreground">沒有待審核的場次。</p>}
         <ul className="divide-y">
           {pending.map((p) => (

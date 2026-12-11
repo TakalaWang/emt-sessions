@@ -20,9 +20,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="zh-Hant"
       className={`${geistSans.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] sm:pb-0">
         <header className="top-0 z-10 border-b bg-card sm:sticky">
-          <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+          <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-x-6 px-4 sm:h-15">
             <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
               {/* 生命之星：三條交錯的直條 */}
               <svg viewBox="0 0 24 24" aria-hidden className="size-6 text-primary">
@@ -38,8 +38,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <SiteNav />
           </div>
         </header>
-        <div className="flex-1">{children}</div>
-        <footer className="mt-16 border-t">
+        <div className="flex-1 pb-10">{children}</div>
+        <footer className="mt-auto border-t">
           <p className="mx-auto max-w-5xl px-4 py-6 text-xs text-muted-foreground">
             場次資料彙整自各機構官網，名額與報名狀態以官網為準。
           </p>

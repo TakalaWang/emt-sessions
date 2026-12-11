@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { openDb } from './db.ts'
 import { storeRun } from './collect/store.ts'
-import { listInstitutions, searchSessions } from './queries.ts'
+import { countiesWithSessions, listInstitutions, searchSessions } from './queries.ts'
 import type { RawSession } from './types.ts'
 
 const today = '2026-12-10'
@@ -37,4 +37,8 @@ test('searchSessions 篩選與 listInstitutions 級別', () => {
 
   assert.deepEqual(listInstitutions({ level: 'EMT-2' }, db, today).map((r) => r.name), ['A'])
   assert.equal(listInstitutions({}, db, today, '13:00').find((r) => r.name === 'A')?.upcoming, 3) // 12-13、01-05、02-01；今天 13:00 那場已開始
+  // 縣市頁：只算已上架、還沒開始、縣市是正式名稱的場次（待審核的「火星」與管理員核准的「某大學專班」不算）
+  db.exec(`INSERT INTO sessions (institution_id, source_id, url, title, level, category, start_date, county, method, status, first_seen_at, last_confirmed_at)
+           VALUES (1, 1, 'https://example.org/x', 't', 'EMT-1', 'continuing', '2027-03-01', '某大學專班', 'parser', 'published', 'x', 'x')`) // 管理員核准、縣市不是正式名稱
+  assert.deepEqual(countiesWithSessions(db, today, '13:00').map((r) => ({ ...r })), [{ county: '高雄市', n: 2 }, { county: '臺南市', n: 1 }])
 })

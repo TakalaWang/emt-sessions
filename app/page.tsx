@@ -12,6 +12,9 @@ import { FilterPanel } from '@/components/filter-panel'
 import { FormPending } from '@/components/form-pending'
 import { InfoTip } from '@/components/info-tip'
 import { SessionList } from '@/components/session-list'
+import { CountyLinks } from '@/components/county-links'
+import { jsonLdHtml, websiteJsonLd } from '@/lib/seo'
+import { siteUrl } from '@/lib/mail'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 
@@ -59,7 +62,13 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
   )
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:py-10">
-      <h1 className="page-title">EMT 訓練與繼續教育場次</h1>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(websiteJsonLd(siteUrl())) }} />
+      <div className="space-y-2">
+        <h1 className="page-title">EMT 救護技術員初訓、複訓場次</h1>
+        <p className="max-w-[70ch] text-muted-foreground">
+          彙整各訓練機構公告的 EMT-1、EMT-2、EMT-P 初訓與複訓（繼續教育）課程，可依縣市、級別、日期篩選，每天更新，報名連回各機構官網。
+        </p>
+      </div>
       <FilterPanel chips={chips} active={applied.length}>
         <Form action="/" scroll={false} className="panel grid grid-cols-6 items-end gap-3 p-4 lg:grid-cols-5">
           <FormPending />
@@ -75,6 +84,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
         <InfoTip label="資料說明">每天自動更新一次，已開始的場次會自動下架。名額與報名狀態以各機構官網為準。</InfoTip>
       </p>
       <SessionList rows={rows} />
+      <CountyLinks />
     </main>
   )
 }

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: { default: "EMT 場次查詢｜救護技術員初訓、複訓課程", template: "%s｜EMT 場次查詢" },
   description: DESCRIPTION,
   applicationName: "EMT 場次查詢",
-  openGraph: { type: "website", locale: "zh_TW", siteName: "EMT 場次查詢", description: DESCRIPTION },
+  openGraph: { type: "website", locale: "zh_TW", siteName: "EMT 場次查詢" }, // og:description 沿用各頁的 description
   // Google Search Console 驗證：在 .env 填 GOOGLE_SITE_VERIFICATION（HTML 標記驗證碼）
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
 };

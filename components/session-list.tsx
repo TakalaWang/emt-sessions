@@ -5,7 +5,6 @@ import { LinkButton } from '@/components/link-button'
 import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
 import type { SessionRow } from '@/lib/queries'
-import { CATEGORY_LABEL, LEVEL_LABEL } from '@/lib/types'
 
 const WEEKDAY = '日一二三四五六'
 // 'YYYY-MM-DD' 是台灣日期，用 UTC 解析避免時區位移
@@ -69,7 +68,8 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                     <div className="min-w-0 space-y-1.5">
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium">
-                          {LEVEL_LABEL[r.level]}{CATEGORY_LABEL[r.category]}
+                          {/* 用大家搜尋時打的字：EMT-1 初訓／複訓 */}
+                          {`${r.level} ${r.category === 'training' ? '初訓' : '複訓'}`}
                           {r.module && <span className="text-muted-foreground">（{r.module}）</span>}
                         </span>
                         <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">

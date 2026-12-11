@@ -33,5 +33,14 @@ export function sessionsJsonLd(inst: Pick<Institution, 'name' | 'website'>, rows
   })
 }
 
+// 讓 Google 搜尋結果顯示網站名稱（只放首頁）
+export const websiteJsonLd = (url: string) => ({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'EMT 場次查詢',
+  alternateName: ['EMT 課程查詢', '救護技術員課程查詢'],
+  url: `${url}/`,
+})
+
 // <script> 內的 JSON：把 < 換掉，避免資料裡的 </script> 跳出標籤
 export const jsonLdHtml = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')

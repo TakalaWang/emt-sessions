@@ -6,7 +6,11 @@ import { Notice } from '@/components/notice'
 import { LinkButton } from '@/components/link-button'
 import { SubscribeForm } from './subscribe-form'
 
-export const metadata: Metadata = { title: '證照到期提醒', alternates: { canonical: '/subscribe' } }
+export const metadata: Metadata = {
+  title: 'EMT 證照到期提醒',
+  description: 'EMT（救護技術員）證書到期前寄 Email 提醒，並附上你所在縣市近期可報名的複訓（繼續教育）場次。免費訂閱，可隨時取消。',
+  alternates: { canonical: '/subscribe' },
+}
 
 // 寄信設定（mailEnabled）要在執行時判斷，不能在建置時固定成靜態頁
 export const dynamic = 'force-dynamic'

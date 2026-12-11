@@ -2,6 +2,7 @@ import type { DatabaseSync } from 'node:sqlite'
 import { getDb } from './db.ts'
 import { timeTaipei, todayTaipei } from './dates.ts'
 import { LEVEL_LABEL, type Category, type Level } from './types.ts'
+import { COUNTIES } from './counties.ts'
 
 export type Institution = {
   id: number
@@ -49,6 +50,15 @@ export function getSessionSummary(id: number, db: DatabaseSync = getDb()) {
   return db
     .prepare(`SELECT s.id, s.title, s.start_date, s.county, s.url, i.name AS institution_name FROM sessions s JOIN institutions i ON i.id = s.institution_id WHERE s.id = ? AND s.status = 'published'`)
     .get(id) as { id: number; title: string; start_date: string; county: string; url: string; institution_name: string } | undefined
+}
+
+// 有近期場次的縣市，給縣市頁、縣市連結與 sitemap
+export function countiesWithSessions(db: DatabaseSync = getDb(), today = todayTaipei(), time = timeTaipei()) {
+  return db
+    .prepare(`SELECT s.county, count(*) AS n FROM sessions s WHERE s.status = 'published' AND ${UPCOMING} GROUP BY s.county ORDER BY n DESC, s.county`)
+    .all(today, today, time)
+    // 管理員核准的場次縣市可能不是正式名稱，沒有對應的縣市頁
+    .filter((c) => (COUNTIES as readonly string[]).includes(c.county as string)) as { county: string; n: number }[]
 }
 
 export type SessionRow = {

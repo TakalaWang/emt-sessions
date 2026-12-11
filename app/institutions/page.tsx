@@ -12,8 +12,13 @@ import { FormPending } from '@/components/form-pending'
 import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
 import { LinkButton } from '@/components/link-button'
+import { CountyLinks } from '@/components/county-links'
 
-export const metadata: Metadata = { title: '機構目錄', alternates: { canonical: '/institutions' } }
+export const metadata: Metadata = {
+  title: 'EMT 救護技術員訓練機構目錄',
+  description: '全國救護技術員（EMT）訓練機構目錄，可依縣市與可辦理級別（EMT-1、EMT-2、EMT-P）查詢，附官網連結與近期場次數。',
+  alternates: { canonical: '/institutions' },
+}
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v : undefined)
 const LEVEL_OPTIONS = Object.entries(LEVEL_LABEL)
@@ -55,7 +60,7 @@ export default async function InstitutionsPage({ searchParams }: PageProps<'/ins
                     </Link>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
                       <span className="inline-flex items-center gap-1"><MapPin aria-hidden className="size-3.5" />{r.county}</span>
-                      <span>最高{LEVEL_LABEL[r.max_level]}</span>
+                      <span>{`最高 ${r.max_level}（${LEVEL_LABEL[r.max_level]}）`}</span>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
@@ -81,6 +86,7 @@ export default async function InstitutionsPage({ searchParams }: PageProps<'/ins
           </ul>
         )}
       </div>
+      <CountyLinks />
     </main>
   )
 }

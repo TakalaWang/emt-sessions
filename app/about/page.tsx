@@ -2,7 +2,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Ban, Bot, CalendarClock, Globe, Sparkles, Users } from 'lucide-react'
 
-export const metadata: Metadata = { title: '關於與資料來源', alternates: { canonical: '/about' } }
+export const metadata: Metadata = {
+  title: '關於與資料來源',
+  description: '說明 EMT 場次查詢的資料來源與收集方式：每天讀取各訓練機構官網公開的初訓與複訓（繼續教育）課程，報名一律連回機構官網。',
+  alternates: { canonical: '/about' },
+}
 
 const HOW = [
   [CalendarClock, '每天讀取一次機構官網的公開課程頁，只記錄日期、地點、級別、名額等事實欄位；已開始的場次自動下架。'],

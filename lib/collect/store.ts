@@ -1,0 +1,64 @@
+import type { DatabaseSync } from 'node:sqlite'
+import type { RawSession } from '../types.ts'
+import { validate } from './validate.ts'
+
+export function storeRun(
+  db: DatabaseSync,
+  institutionId: number,
+  sourceId: number,
+  method: 'parser' | 'ai',
+  items: RawSession[],
+  today: string,
+  now: string,
+) {
+  // ponytail: 同機構同日同縣市若有兩個不同模組，後者會蓋掉前者；真的遇到再把模組加進去重鍵
+  const upsert = db.prepare(`
+    INSERT INTO sessions (institution_id, source_id, url, title, level, category, module, start_date, end_date,
+      county, location, hours, fee, quota, deadline, method, status, pending_reason, evidence, reviewed,
+      first_seen_at, last_confirmed_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT (institution_id, level, category, start_date, county) DO UPDATE SET
+      source_id = excluded.source_id, url = excluded.url, title = excluded.title, module = excluded.module,
+      end_date = excluded.end_date, location = excluded.location, hours = excluded.hours, fee = excluded.fee,
+      quota = excluded.quota, deadline = excluded.deadline, method = excluded.method, status = excluded.status,
+      pending_reason = excluded.pending_reason, evidence = excluded.evidence, reviewed = excluded.reviewed,
+      missing_count = 0, last_confirmed_at = excluded.last_confirmed_at
+    RETURNING id`)
+  const previous = db.prepare(`
+    SELECT location, reviewed FROM sessions
+    WHERE institution_id = ? AND level = ? AND category = ? AND start_date = ? AND county = ?`)
+  const active = db.prepare(
+    `SELECT id FROM sessions WHERE source_id = ? AND start_date >= ? AND status != 'removed'`,
+  )
+  const miss = db.prepare(`
+    UPDATE sessions SET missing_count = missing_count + 1,
+      status = CASE WHEN missing_count + 1 >= 2 THEN 'removed' ELSE status END
+    WHERE id = ?`)
+
+  db.exec('BEGIN')
+  try {
+    const seen = new Set<number>()
+    for (const s of items) {
+      if (s.start_date < today) continue // 已開課的場次不收
+      const prev = previous.get(institutionId, s.level, s.category, s.start_date, s.county) as
+        | { location: string | null; reviewed: string | null }
+        | undefined
+      const moved = !!(prev?.location && s.location && prev.location !== s.location)
+      const reason = validate(s, today) ?? s.flag ?? (moved ? '地點與上次不同' : null)
+      // 人工審核的決定會沿用；地點變動時重新審核
+      const reviewed = moved ? null : (prev?.reviewed ?? null)
+      const status = reviewed === 'rejected' ? 'removed' : reviewed === 'approved' || !reason ? 'published' : 'pending'
+      const { id } = upsert.get(
+        institutionId, sourceId, s.url, s.title, s.level, s.category, s.module, s.start_date, s.end_date,
+        s.county, s.location, s.hours, s.fee, s.quota, s.deadline, method,
+        status, reason, s.evidence ?? null, reviewed, now, now,
+      ) as { id: number }
+      seen.add(id)
+    }
+    for (const { id } of active.all(sourceId, today) as { id: number }[]) if (!seen.has(id)) miss.run(id)
+    db.exec('COMMIT')
+  } catch (e) {
+    db.exec('ROLLBACK')
+    throw e
+  }
+}

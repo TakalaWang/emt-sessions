@@ -1,0 +1,86 @@
+import type { DatabaseSync } from 'node:sqlite'
+import { getDb } from './db.ts'
+import { todayTaipei } from './dates.ts'
+import { LEVEL_LABEL, type Category, type Level } from './types.ts'
+
+export type Institution = {
+  id: number
+  name: string
+  county: string
+  max_level: Level
+  website: string | null
+  mode: 'parser' | 'ai' | 'link_only'
+  upcoming: number
+}
+
+
+const INSTITUTION_COLUMNS = `i.*, (
+  SELECT count(*) FROM sessions s
+  WHERE s.institution_id = i.id AND s.status = 'published' AND s.start_date >= ?
+) AS upcoming`
+
+export function listInstitutions(
+  f: { county?: string; level?: string },
+  db: DatabaseSync = getDb(),
+  today = todayTaipei(),
+): Institution[] {
+  const where = ['1 = 1']
+  const args: (string | number)[] = [today]
+  if (f.county) { where.push('i.county = ?'); args.push(f.county) }
+  // 'EMT-1' < 'EMT-2' < 'EMT-P' 字串排序剛好就是級別高低
+  if (f.level && Object.hasOwn(LEVEL_LABEL, f.level)) { where.push('i.max_level >= ?'); args.push(f.level) }
+  return db
+    .prepare(`SELECT ${INSTITUTION_COLUMNS} FROM institutions i WHERE ${where.join(' AND ')} ORDER BY i.county, i.name`)
+    .all(...args) as Institution[]
+}
+
+export function getInstitution(id: number, db: DatabaseSync = getDb(), today = todayTaipei()) {
+  return db.prepare(`SELECT ${INSTITUTION_COLUMNS} FROM institutions i WHERE i.id = ?`).get(today, id) as
+    | Institution
+    | undefined
+}
+
+export type SessionRow = {
+  id: number
+  institution_id: number
+  institution_name: string
+  url: string
+  title: string
+  level: Level
+  category: Category
+  module: string | null
+  start_date: string
+  end_date: string | null
+  county: string
+  location: string | null
+  hours: number | null
+  fee: number | null
+  method: 'parser' | 'ai'
+  last_confirmed_at: string
+}
+
+type SessionFilter = {
+  county?: string
+  level?: string
+  category?: string
+  from?: string
+  to?: string
+  institutionId?: number
+}
+
+export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), today = todayTaipei()): SessionRow[] {
+  const where = [`s.status = 'published'`, 's.start_date >= ?']
+  const args: (string | number)[] = [f.from && f.from > today ? f.from : today]
+  if (f.to) { where.push('s.start_date <= ?'); args.push(f.to) }
+  if (f.county) { where.push('s.county = ?'); args.push(f.county) }
+  if (f.level) { where.push('s.level = ?'); args.push(f.level) }
+  if (f.category) { where.push('s.category = ?'); args.push(f.category) }
+  if (f.institutionId) { where.push('s.institution_id = ?'); args.push(f.institutionId) }
+  // ponytail: 上限 500 筆不分頁；全國一年的 EMT 場次超過這個數再加分頁
+  return db
+    .prepare(
+      `SELECT s.*, i.name AS institution_name FROM sessions s JOIN institutions i ON i.id = s.institution_id
+       WHERE ${where.join(' AND ')} ORDER BY s.start_date, s.county LIMIT 500`,
+    )
+    .all(...args) as SessionRow[]
+}

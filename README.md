@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EMT 場次查詢
 
-## Getting Started
+彙整全台 EMT（救護技術員）訓練機構公開在官網上的訓練與繼續教育場次，可依縣市、級別、日期查詢，並提供證照到期 Email 提醒。正式站：https://emt.takalawang.dev
 
-First, run the development server:
+## 開發
+
+需要 Node 24 以上（直接執行 `.ts`，不需要編譯）。
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env     # 開發時大多可留空；信件會寫到 data/outbox/
+npm run seed             # 匯入 data/institutions.tsv
+npm run collect          # 收集場次（會連到各機構官網）
+npm run dev              # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| 指令 | 用途 |
+|---|---|
+| `npm test` | 單元測試（`node --test`，測試檔在 `lib/**/*.test.ts`） |
+| `npm run typecheck` | 產生路由型別並做型別檢查 |
+| `npm run lint` | ESLint |
+| `npm run remind` | 寄到期提醒並清理過期資料（`TODAY=YYYY-MM-DD` 可模擬某一天） |
+| `npm run backup` | 備份資料庫 |
+| `deploy/deploy.sh` | 部署到正式機，見 [deploy/README.md](deploy/README.md) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 目錄
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 路徑 | 內容 |
+|---|---|
+| `app/` | 頁面、server actions、API（`api/email-events` 收 Resend webhook，`api/unsubscribe` 一鍵取消訂閱） |
+| `components/` | 共用元件；`components/smoothui/` 是第三方元件原始碼，不要改 |
+| `lib/` | 資料庫（`db.ts`，所有資料表都在這）、查詢、寄信、到期提醒、訂閱 |
+| `lib/collect/` | 收集：禮貌抓取與 robots.txt、各站解析器、Gemini 擷取、驗證、寫入 |
+| `scripts/` | 排程進入點：seed、collect、remind、backup |
+| `deploy/` | launchd 設定、部署腳本與維運手冊 |
+| `data/institutions.tsv` | 機構與來源網址名單（資料庫本身不進版控） |
+| `docs/` | 設計紀錄與背景研究，見 [docs/README.md](docs/README.md) |
 
-## Learn More
+## 資料流
 
-To learn more about Next.js, take a look at the following resources:
+```
+data/institutions.tsv ──seed──▶ SQLite（data/emt.db）◀──collect（每天 03:00：解析器或 Gemini）
+網站（next start）讀寫 SQLite ── remind（每天 09:00）──▶ Resend ──webhook──▶ /api/email-events（退信停寄）
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+場次狀態：`published`（上架）、`pending`（AI 出處對不上，等 `/admin` 審核）、`removed`（連續兩次收集都沒出現）。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 必須遵守
 
-## Deploy on Vercel
+- 遵守各網站 robots.txt；不繞過驗證碼、登入、WAF 或 403。
+- 不讀取衛福部緊急醫療管理系統（ems.mohw.gov.tw），只放連結。
+- 不收集 Facebook、LINE、Google 表單；不儲存聯絡人姓名電話、簡章全文或圖片。
+- 訂閱只收 Email、級別、到期日、縣市。
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+產品定位與設計原則見 [PRODUCT.md](PRODUCT.md)。

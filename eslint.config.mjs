@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // SmoothUI 元件由 shadcn CLI 產生，不改它的原始碼
+    "components/smoothui/**",
   ]),
 ]);
 

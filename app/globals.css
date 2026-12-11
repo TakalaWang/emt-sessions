@@ -1,26 +1,313 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-geist-sans), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --color-brand: var(--brand, oklch(0.72 0.2 352.53));
+  --color-brand-light: var(--brand-light, oklch(0.78 0.15 352.53));
+  --color-brand-lighter: var(--brand-lighter, oklch(0.85 0.1 352.53));
+  --color-brand-secondary: var(--brand-secondary, oklch(0.66 0.21 354.31));
+  --color-btn-drop: var(--btn-drop, rgb(0 0 0 / 0.4));
+  --color-btn-sheen: var(--btn-sheen, rgb(255 255 255 / 0.2));
+  --color-destructive-edge: var(--destructive-edge, #f61418);
+  --color-destructive-hover: var(--destructive-hover, color-mix(in oklab, var(--color-destructive) 85%, black));
+  --color-destructive-top: var(--destructive-top, #fd4b4e);
+  --color-on-brand: var(--on-brand, #fff);
+  --color-amber: var(--amber);
+  --color-amber-fg: var(--amber-fg);
+  --color-amber-hover: var(--amber-hover);
+  --color-amber-ink: var(--amber-ink);
+  --color-blue: var(--blue);
+  --color-blue-fg: var(--blue-fg);
+  --color-blue-hover: var(--blue-hover);
+  --color-blue-ink: var(--blue-ink);
+  --color-brand-ink: var(--brand-ink);
+  --color-destructive-fg: var(--destructive-fg);
+  --color-destructive-ink: var(--destructive-ink);
+  --color-green: var(--green);
+  --color-green-fg: var(--green-fg);
+  --color-green-hover: var(--green-hover);
+  --color-green-ink: var(--green-ink);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-thumb: var(--thumb);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-smooth-50: var(--smooth-50);
+  --color-smooth-100: var(--smooth-100);
+  --color-smooth-200: var(--smooth-200);
+  --color-smooth-300: var(--smooth-300);
+  --color-smooth-400: var(--smooth-400);
+  --color-smooth-500: var(--smooth-500);
+  --color-smooth-600: var(--smooth-600);
+  --color-smooth-700: var(--smooth-700);
+  --color-smooth-800: var(--smooth-800);
+  --color-smooth-900: var(--smooth-900);
+  --color-smooth-950: var(--smooth-950);
+  --color-smooth-1000: var(--smooth-1000);
+  --color-color-destructive-hover: var(--color-destructive-hover);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+:root {
+  /* 淺綠色系：頁面是淡薄荷綠、內容放白色面板；主按鈕用淺嫩綠配深綠字（白字在淺綠上看不清）；連結與焦點框用較深的綠以維持對比 */
+  --background: oklch(0.985 0.003 160);
+  --foreground: oklch(0.22 0.01 160);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.01 160);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.01 160);
+  --primary: oklch(0.52 0.13 155);
+  --primary-hover: oklch(0.47 0.13 155);
+  /* SmoothUI 的品牌色跟主色一致 */
+  --brand: oklch(0.52 0.13 155);
+  --brand-secondary: oklch(0.47 0.13 155);
+  --primary-foreground: oklch(1 0 0);
+  --on-brand: oklch(1 0 0);
+  --secondary: oklch(0.96 0.005 160);
+  --secondary-foreground: oklch(0.35 0.01 160);
+  --muted: oklch(0.97 0.004 160);
+  --muted-foreground: oklch(0.5 0.01 160);
+  --accent: oklch(0.95 0.04 155);
+  --accent-foreground: oklch(0.42 0.11 155);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-top: var(--destructive);
+  --destructive-edge: oklch(0.48 0.19 25);
+  --border: oklch(0.92 0.005 160);
+  --input: oklch(0.62 0.008 160);
+  --ring: oklch(0.52 0.13 155);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+  --amber: oklch(0.77 0.16 75);
+  --amber-fg: oklch(0.16 0 0);
+  --amber-hover: oklch(0.71 0.17 70);
+  --amber-ink: oklch(0.5 0.12 75);
+  --blue: oklch(0.56 0.2 256);
+  --blue-fg: #fff;
+  --blue-hover: oklch(0.5 0.2 256);
+  --blue-ink: oklch(0.5 0.2 256);
+  --brand-ink: oklch(0.47 0.17 255);
+  --destructive-fg: #fff;
+  --destructive-ink: oklch(0.5 0.2 27);
+  --green: oklch(0.7 0.17 152);
+  --green-fg: oklch(0.16 0 0);
+  --green-hover: oklch(0.64 0.18 152);
+  --green-ink: oklch(0.5 0.14 152);
+  --info: oklch(0.56 0.2 256);
+  --info-foreground: #fff;
+  --success: oklch(0.7 0.17 152);
+  --success-foreground: oklch(0.16 0 0);
+  --thumb: #fff;
+  --warning: oklch(0.77 0.16 75);
+  --warning-foreground: oklch(0.16 0 0);
+  --smooth-50: oklch(0.985 0 0);
+  --smooth-100: oklch(0.972 0 0);
+  --smooth-200: oklch(0.955 0 0);
+  --smooth-300: oklch(0.91 0 0);
+  --smooth-400: oklch(0.865 0 0);
+  --smooth-500: oklch(0.81 0 0);
+  --smooth-600: oklch(0.74 0 0);
+  --smooth-700: oklch(0.66 0 0);
+  --smooth-800: oklch(0.56 0 0);
+  --smooth-900: oklch(0.47 0 0);
+  --smooth-950: oklch(0.34 0 0);
+  --smooth-1000: oklch(0.16 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+  --amber: oklch(0.8 0.15 75);
+  --amber-fg: oklch(0.2 0 0);
+  --amber-hover: oklch(0.85 0.14 72);
+  --amber-ink: oklch(0.8 0.15 75);
+  --blue: oklch(0.56 0.2 256);
+  --blue-fg: #fff;
+  --blue-hover: oklch(0.5 0.2 256);
+  --blue-ink: oklch(0.7 0.15 256);
+  --brand-ink: oklch(0.72 0.2 352.53);
+  --destructive-fg: oklch(0.2 0 0);
+  --destructive-ink: oklch(0.704 0.191 22.216);
+  --green: oklch(0.73 0.16 152);
+  --green-fg: oklch(0.2 0 0);
+  --green-hover: oklch(0.79 0.15 152);
+  --green-ink: oklch(0.73 0.16 152);
+  --info: oklch(0.56 0.2 256);
+  --info-foreground: #fff;
+  --success: oklch(0.73 0.16 152);
+  --success-foreground: oklch(0.2 0 0);
+  --thumb: #fff;
+  --warning: oklch(0.8 0.15 75);
+  --warning-foreground: oklch(0.2 0 0);
+  --smooth-50: oklch(0.16 0 0);
+  --smooth-100: oklch(0.21 0 0);
+  --smooth-200: oklch(0.25 0 0);
+  --smooth-300: oklch(0.3 0 0);
+  --smooth-400: oklch(0.36 0 0);
+  --smooth-500: oklch(0.41 0 0);
+  --smooth-600: oklch(0.47 0 0);
+  --smooth-700: oklch(0.55 0 0);
+  --smooth-800: oklch(0.66 0 0);
+  --smooth-900: oklch(0.74 0 0);
+  --smooth-950: oklch(0.85 0 0);
+  --smooth-1000: oklch(0.96 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    /* 頁首固定在上方：錨點（#stop、#privacy）捲動時留出頁首高度 */
+    @apply sm:scroll-pt-24;
+  }
+  /* 內文連結用主色，按鈕（data-slot）除外 */
+  main a:not([data-slot]) {
+    @apply text-accent-foreground underline decoration-accent-foreground/40 underline-offset-4 hover:decoration-current;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  a:focus-visible {
+    @apply rounded-sm outline-2 outline-offset-2;
+  }
+  ::selection {
+    background: var(--accent);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* 表單欄位：所有 input/select 同一套外觀與焦點 */
+@utility field {
+  @apply h-10 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground shadow-xs state-transition hover:border-[oklch(0.5_0.03_160)] focus-visible:border-ring focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/25;
+}
+
+/* 白色內容面板 */
+@utility panel {
+  @apply rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.25_0.03_170/0.05),0_4px_16px_-8px_oklch(0.25_0.03_170/0.1)];
+}
+
+@utility focus-ring {
+  &:focus-visible {
+    @apply ring-[3px] ring-ring/80;
+  }
+}
+
+@utility focus-ring-within {
+  &:has(:focus-visible) {
+    @apply ring-[3px] ring-ring/80;
+  }
+}
+
+@utility overlay-surface {
+  /* SmoothUI 浮層（下拉選單）預設是深色；改成跟網站一致的白底，選取與滑過用淺綠 */
+  --overlay: var(--card);
+  --overlay-raised: var(--accent);
+  --overlay-fg: var(--foreground);
+  --popover: var(--overlay);
+  --popover-foreground: var(--overlay-fg);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  color-scheme: light;
+  box-shadow: 0 0 0 1px oklch(0.22 0.01 160 / 0.06), 0 4px 8px -4px oklch(0.22 0.01 160 / 0.12), 0 16px 32px -8px oklch(0.22 0.01 160 / 0.18);
+}
+
+@utility state-transition {
+    @apply transition-[background-color,border-color,color,box-shadow] duration-150 ease-out motion-reduce:transition-none;
+}
+
+/* SmoothUI 外框按鈕滑過預設是主色底；改成淡灰底、字不變，降階的按鈕不該搶主按鈕的戲。放在 layer 外才蓋得過元件的樣式 */
+[data-variant="outline"]:hover {
+  background: var(--muted);
+}
+button[data-variant="default"]:hover {
+  background: var(--primary-hover);
 }

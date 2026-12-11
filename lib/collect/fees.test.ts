@@ -22,6 +22,7 @@ test('機構公告價：存合理的價格，並補在沒寫費用的場次上',
         items: [
           { level: 'EMT-1', category: 'training', fee: 9000, per_day: false, note: null },
           { level: 'EMT-1', category: 'continuing', fee: 1500, per_day: true, note: '早鳥 1,300' },
+          { level: 'EMT-1', category: 'continuing', fee: 9000, per_day: false, note: '三日專班' },
           { level: 'EMT-2', category: 'training', fee: 12345678, per_day: false, note: null },
         ],
       }

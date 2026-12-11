@@ -21,7 +21,9 @@ export async function refreshFees(db: DatabaseSync, pages: { name: string; url: 
   const upsert = db.prepare(`
     INSERT INTO fees (institution_id, level, category, fee, per_day, note, url, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (institution_id, level, category) DO UPDATE SET
-      fee = excluded.fee, per_day = excluded.per_day, note = excluded.note, url = excluded.url, checked_at = excluded.checked_at`)
+      fee = excluded.fee, per_day = excluded.per_day, note = excluded.note, url = excluded.url, checked_at = excluded.checked_at
+    -- 同一次更新裡同類別有好幾種班（例如加開專班），留最低的基本價
+    WHERE fees.checked_at < excluded.checked_at OR excluded.fee < fees.fee`)
   let tokens = 0
   // 這次每一頁都讀成功的機構，才清掉這次沒再出現的價格；讀取失敗時保留上次的價格
   const ok = new Map<number, boolean>()

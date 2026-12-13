@@ -32,10 +32,7 @@ export default function SubscribePage() {
   }
   return (
     <main className="mx-auto max-w-xl space-y-6 px-4 py-8 sm:py-10">
-      <div className="space-y-3">
-        <h1 className="page-title">證照到期提醒</h1>
-        <p className="text-muted-foreground">提醒信會附上您所在縣市近期的繼續教育場次，不需要註冊帳號。</p>
-      </div>
+      <h1 className="page-title">證照到期提醒</h1>
       <ol className="grid gap-2 sm:grid-cols-3">
         {STEPS.map(([Icon, text], i) => (
           <li key={text} className="flex items-center gap-2.5 rounded-lg bg-muted px-3 py-2.5 text-sm sm:flex-col sm:items-start sm:gap-2">

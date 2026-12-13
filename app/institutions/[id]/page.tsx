@@ -7,7 +7,6 @@ import { countiesWithSessions, getInstitution, searchSessions } from '@/lib/quer
 import { LEVEL_LABEL } from '@/lib/types'
 import { SessionList } from '@/components/session-list'
 import { EmptyState } from '@/components/empty-state'
-import { InfoTip } from '@/components/info-tip'
 import { LinkButton } from '@/components/link-button'
 import { jsonLdHtml, sessionsJsonLd } from '@/lib/seo'
 
@@ -60,10 +59,6 @@ export default async function InstitutionPage({ params }: PageProps<'/institutio
             </a>
           )}
         </div>
-        <p className="text-muted-foreground">
-          {inst.county}的救護技術員（EMT）訓練機構。
-          {rows.length > 0 ? '本頁整理這家機構公告的 EMT 初訓、複訓（繼續教育）場次與報名連結。' : '場次與報名請見機構官網。'}
-        </p>
       </div>
       {rows.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(sessionsJsonLd(inst, rows)) }} />
@@ -73,7 +68,6 @@ export default async function InstitutionPage({ params }: PageProps<'/institutio
       ) : rows.length === 0 ? (
         <EmptyState icon={CalendarX} title="目前沒有近期場次">
           {website}
-          <InfoTip label="更新說明">每天自動更新一次，機構公告新場次後會自動加入。</InfoTip>
         </EmptyState>
       ) : (
         <SessionList rows={rows} inInstitution />

@@ -32,7 +32,7 @@ export function ReportForm({ sessionId }: { sessionId?: number }) {
             className="w-full rounded-md border border-input bg-card px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-sm"
           />
         </label>
-        <TextField label="Email（選填，需要回覆時才會用到）" type="email" name="email" autoComplete="email" defaultValue={v?.email} />
+        <TextField label="Email（選填）" type="email" name="email" autoComplete="email" defaultValue={v?.email} />
       </div>
       <SubmitButton>送出回報</SubmitButton>
     </form>

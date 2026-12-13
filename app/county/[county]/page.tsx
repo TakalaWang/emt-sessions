@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps<'/county/[county]'>
 }
 
 export default async function CountyPage({ params }: PageProps<'/county/[county]'>) {
-  const { county, n } = await resolve(params)
+  const { county } = await resolve(params)
   const rows = searchSessions({ county })
   const institutions = listInstitutions({ county })
   return (
@@ -51,12 +51,7 @@ export default async function CountyPage({ params }: PageProps<'/county/[county]
         <ArrowLeft aria-hidden className="size-4" />
         全國場次
       </Link>
-      <div className="space-y-2">
-        <h1 className="page-title">{county} EMT 初訓與複訓場次</h1>
-        <p className="text-muted-foreground">
-          {county}近期共 {n} 場救護技術員（EMT）初訓與複訓（繼續教育）課程，整理自各訓練機構官網，每天更新，報名請點各場次連回機構官網。
-        </p>
-      </div>
+      <h1 className="page-title">{county} EMT 初訓與複訓場次</h1>
       <SessionList rows={rows} />
       {institutions.length > 0 && (
         <section aria-labelledby="county-inst" className="space-y-2">

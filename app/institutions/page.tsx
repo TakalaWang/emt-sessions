@@ -9,7 +9,6 @@ import { LEVEL_LABEL } from '@/lib/types'
 import { FilterSelect } from '@/components/filter-select'
 import { AutoSubmitCheckbox } from '@/components/auto-submit-checkbox'
 import { FormPending } from '@/components/form-pending'
-import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
 import { LinkButton } from '@/components/link-button'
 import { CountyLinks } from '@/components/county-links'
@@ -31,10 +30,7 @@ export default async function InstitutionsPage({ searchParams }: PageProps<'/ins
   const rows = has ? all.filter((r) => r.upcoming > 0) : all
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:py-10">
-      <div className="flex items-center gap-1.5">
-        <h1 className="page-title">EMT 訓練機構目錄</h1>
-        <InfoTip label="機構目錄說明">衛福部公告可辦理 EMT 訓練的機構。有自動收集的機構會列出近期場次，其餘請至官網查看。</InfoTip>
-      </div>
+      <h1 className="page-title">EMT 訓練機構目錄</h1>
       <Form action="/institutions" scroll={false} className="panel grid grid-cols-2 items-end gap-3 p-4 sm:grid-cols-[1fr_1fr_auto]">
         <FormPending />
         <FilterSelect name="county" label="縣市" value={f.county} options={COUNTIES.map((c) => [c, c] as const)} />
@@ -43,7 +39,8 @@ export default async function InstitutionsPage({ searchParams }: PageProps<'/ins
           <AutoSubmitCheckbox key={String(has)} name="has" label="只看有近期場次" checked={has} />
         </div>
       </Form>
-      <p role="status" className="text-sm text-muted-foreground">共 <span className="font-medium text-foreground tabular-nums">{rows.length}</span> 家</p>
+      {/* 畫面不顯示，篩選後讓螢幕閱讀器報出結果數 */}
+      <p role="status" className="sr-only">共 {rows.length} 家</p>
       <div data-results>
         {rows.length === 0 ? (
           <EmptyState icon={Building2} title="沒有符合的機構">

@@ -1,6 +1,21 @@
 # EMT 場次查詢
 
-彙整全台 EMT（救護技術員）訓練機構公開在官網上的訓練與繼續教育場次，可依縣市、級別、日期查詢，並提供證照到期 Email 提醒。正式站：https://emt.takalawang.dev
+**全台 EMT（救護技術員）初訓、複訓場次，一頁查完。**
+
+[![網站](https://img.shields.io/badge/網站-emt.takalawang.dev-1f7a4d)](https://emt.takalawang.dev)
+![Node 24](https://img.shields.io/badge/Node-24-339933?logo=node.js&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
+![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)
+
+[![網站首頁截圖](docs/screenshot.png)](https://emt.takalawang.dev)
+
+每天自動彙整各訓練機構官網公告的 EMT-1、EMT-2、EMT-P 初訓與複訓（繼續教育）課程，可依縣市、級別、日期篩選，報名一律連回機構官網；也能訂閱證照到期 Email 提醒。
+
+- **場次查詢**：依縣市、級別、類別、日期篩選，列出上課日期與機構公告費用
+- **縣市頁**：每個縣市一頁，方便搜尋「臺中 EMT 複訓」直接找到
+- **機構目錄**：全台訓練機構與可辦理的最高級別
+- **到期提醒**：只收 Email、級別、到期日、縣市，到期前寄信提醒
+- **回報錯誤**：每個場次都能一鍵回報，管理頁審核
 
 ## 開發
 

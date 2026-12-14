@@ -8,6 +8,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)
 [![CI](https://github.com/TakalaWang/emt-sessions/actions/workflows/ci.yml/badge.svg)](https://github.com/TakalaWang/emt-sessions/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![請我喝杯咖啡](https://img.shields.io/badge/請我喝杯咖啡-Portaly-ff813f)](https://portaly.cc/TakalaWang)
 
 [![網站首頁截圖](docs/screenshot.png)](https://emt.takalawang.dev)
 
@@ -75,11 +76,9 @@ data/institutions.tsv ──seed──▶ SQLite（data/emt.db）◀──collec
 
 歡迎回報資料錯誤、補充訓練機構或幫忙寫解析器，請先讀 [CONTRIBUTING.md](CONTRIBUTING.md)。資安問題請依 [SECURITY.md](SECURITY.md) 私下回報。
 
-<!-- 贊助：帳號建好後換成真的連結，並一起設定 .github/FUNDING.yml
 ## 支持這個專案
 
-這個網站免費、不放廣告。如果它幫你找到了課程，歡迎[請我喝杯咖啡](https://buymeacoffee.com/使用者名稱) ☕
--->
+這個網站免費、不放廣告。如果它幫你找到了課程，歡迎[請我喝杯咖啡](https://portaly.cc/TakalaWang) ☕
 
 ## 授權
 

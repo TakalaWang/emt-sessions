@@ -25,7 +25,8 @@ test('toRawSessions 出處檢查', () => {
   assert.equal(ok.county, '臺南市')
   assert.equal(ok.url, 'https://ex.org/')
   assert.equal(toRawSessions([{ ...item, start_date_evidence: '1月10日' }], text, 'x')[0].flag, 'AI 出處片段在原文中找不到')
-  assert.equal(toRawSessions([item], null, 'x')[0].flag, 'PDF 來源，出處需人工比對')
+  assert.equal(toRawSessions([item], null, 'x')[0].flag, null)
+  assert.equal(toRawSessions([{ ...item, url: 'https://ex.org/made-up' }], null, 'https://ex.org/a.pdf')[0].url, 'https://ex.org/a.pdf')
   // 報名人數與開始時間：時間格式不對就丟掉
   const counted = toRawSessions([{ ...item, enrolled: 15, quota: 20, start_time: '09:00' }], text, 'x')[0]
   assert.deepEqual([counted.enrolled, counted.quota, counted.start_time, counted.full], [15, 20, '09:00', false])

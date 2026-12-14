@@ -43,7 +43,7 @@ test('連續兩次消失才下架，重新出現就恢復', () => {
   assert.deepEqual(rows()[1], { start_date: '2026-12-20', status: 'published', missing_count: 0, pending_reason: null })
 })
 
-test('人工審核的決定會沿用，地點變動就重新審核', () => {
+test('有疑慮的不上架、地點變動照常上架，手動決定會沿用', () => {
   const { db, run, rows } = setup()
   run([s('2026-12-13', { flag: 'AI 出處片段在原文中找不到', location: '甲教室' })])
   assert.equal(rows()[0].status, 'pending')
@@ -51,7 +51,7 @@ test('人工審核的決定會沿用，地點變動就重新審核', () => {
   run([s('2026-12-13', { flag: 'AI 出處片段在原文中找不到', location: '甲教室' })])
   assert.equal(rows()[0].status, 'published')
   run([s('2026-12-13', { location: '乙教室' })])
-  assert.deepEqual([rows()[0].status, rows()[0].pending_reason], ['pending', '地點與上次不同'])
+  assert.deepEqual([rows()[0].status, rows()[0].pending_reason], ['published', null])
   db.exec(`UPDATE sessions SET status = 'removed', reviewed = 'rejected'`)
   run([s('2026-12-13', { location: '乙教室' })])
   assert.equal(rows()[0].status, 'removed')

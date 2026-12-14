@@ -131,8 +131,8 @@ const MODELS = (process.env.GEMINI_MODEL || 'gemini-flash-latest,gemini-flash-li
   .split(',').map((m) => m.trim()).filter(Boolean)
 const exhausted = new Set<string>()
 export class QuotaExhausted extends Error {
-  constructor() {
-    super('Gemini 今天的免費額度已全部用完')
+  constructor(message = 'Gemini 今天的免費額度已全部用完') {
+    super(message)
   }
 }
 
@@ -232,20 +232,16 @@ export const geminiFees: ExtractFees = async (input) => {
 
 const squash = (s: string) => s.replace(/\s+/g, '')
 
-// sourceText 為 null 代表來源是 PDF，無法比對出處，一律送審
+// sourceText 為 null 代表來源是 PDF，無法比對出處；直接上架（網站上有 AI 標示與「以官網為準」）
 export function toRawSessions(items: AiItem[], sourceText: string | null, sourceUrl: string): RawSession[] {
   const haystack = sourceText === null ? null : squash(sourceText)
   return items.map((it) => {
     const snippet = squash(it.start_date_evidence ?? '')
-    const flag =
-      haystack === null
-        ? 'PDF 來源，出處需人工比對'
-        : !snippet || !haystack.includes(snippet)
-          ? 'AI 出處片段在原文中找不到'
-          : null
+    // 日期出處在原文找不到，可能是 AI 編的，不上架
+    const flag = haystack !== null && (!snippet || !haystack.includes(snippet)) ? 'AI 出處片段在原文中找不到' : null
     return {
-      // AI 給的連結必須真的出現在原文裡，不然用來源頁，避免上架編造的網址
-      url: it.url && /^https?:\/\//.test(it.url) && (sourceText === null || sourceText.includes(it.url)) ? it.url : sourceUrl,
+      // AI 給的連結必須真的出現在原文裡，不然用來源頁，避免上架編造的網址；PDF 無從比對，一律用 PDF 本身的網址
+      url: sourceText !== null && it.url && /^https?:\/\//.test(it.url) && sourceText.includes(it.url) ? it.url : sourceUrl,
       title: it.title,
       level: it.level,
       category: it.category,

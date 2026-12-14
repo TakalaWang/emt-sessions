@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import type { DatabaseSync } from 'node:sqlite'
 import { getDb } from './db.ts'
+import { layout } from './mail-layout.ts'
 
 export type Mail = { to: string; subject: string; text: string; html?: string; headers?: Record<string, string>; replyTo?: string }
 
@@ -56,6 +57,21 @@ async function deliver(mail: Mail): Promise<void> {
 }
 
 export const siteUrl = () => process.env.SITE_URL ?? 'http://localhost:3000'
+
+// 排程出問題時通知管理者。不受寄信總量上限限制（被灌信那天正是最需要告警的時候），但照樣記入用量；
+// 寄不出去只記錄，不讓告警本身把排程弄掛
+export async function alertAdmin(subject: string, lines: string[], db = getDb()) {
+  const to = process.env.ADMIN_EMAIL
+  console.error(`[告警] ${subject}：${lines.join(' / ')}`)
+  if (!to) return
+  if (!process.env.RESEND_API_KEY) console.error('沒有 RESEND_API_KEY，告警只寫進 outbox，不會真的寄出')
+  try {
+    await deliver({ to, subject: `[EMT 告警] ${subject}`, ...layout(subject, lines) })
+    db.prepare('INSERT INTO mail_sends (sent_at) VALUES (?)').run(new Date().toISOString())
+  } catch (e) {
+    console.error(e)
+  }
+}
 
 // 正式環境沒有寄信金鑰時，訂閱功能先不開放（MAIL_OUTBOX 用於測試）
 export const mailEnabled = () =>

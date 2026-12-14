@@ -6,7 +6,7 @@ import { collect as redCross } from '../lib/collect/redcross.ts'
 import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
 import { readFeePages, refreshFees } from '../lib/collect/fees.ts'
 import { plusOneYear, todayTaipei } from '../lib/dates.ts'
-import { sendMail, siteUrl } from '../lib/mail.ts'
+import { alertAdmin, sendMail, siteUrl } from '../lib/mail.ts'
 import { layout } from '../lib/mail-layout.ts'
 import type { RawSession } from '../lib/types.ts'
 
@@ -34,6 +34,7 @@ const mark = db.prepare(`
     fail_count = CASE WHEN ?2 = 'failed' THEN fail_count + 1 ELSE 0 END
   WHERE id = ?5`)
 const touch = db.prepare(`UPDATE sessions SET last_confirmed_at = ?, missing_count = 0 WHERE source_id = ? AND status != 'removed'`)
+const listed = db.prepare(`SELECT count(*) n FROM sessions WHERE source_id = ? AND start_date >= ? AND status = 'published'`)
 
 async function runParser(src: Source, now: string) {
   const host = new URL(src.url).hostname.replace(/^www\./, '')
@@ -72,12 +73,15 @@ async function runAi(src: Source, now: string): Promise<[string, string]> {
   const items = []
   let used = 0
   for (const input of [...(text === null ? [] : [{ text }]), ...pdfs.map((p) => ({ pdf: p.body, url: p.url }))]) {
-    if (tokensUsed >= TOKEN_LIMIT) throw new Error(`本次 AI 用量已達上限 ${TOKEN_LIMIT} tokens`)
+    // 自訂預算用完跟額度用完一樣：不算來源失敗，剩下的明天跑
+    if (tokensUsed >= TOKEN_LIMIT) throw new QuotaExhausted(`本次 AI 用量已達上限 ${TOKEN_LIMIT} tokens`)
     const { items: got, tokens } = await geminiExtract(input, today)
     tokensUsed += tokens
     used += tokens
     items.push(...('pdf' in input ? toRawSessions(got, null, input.url) : toRawSessions(got, text, src.url)))
   }
+  // AI 偶爾整頁抽不到東西（或把年份判讀成去年）；原本有上架場次卻沒抽到任何未來場次，當成失敗，不拿來下架（明天重抽）
+  if (!items.some((i) => i.start_date >= today) && (listed.get(src.id, today) as { n: number }).n > 0) throw new Error('AI 沒有擷取到未來場次，但原本有上架場次，先不下架')
   storeRun(db, src.institution_id, src.id, 'ai', items, today, now)
   mark.run(now, 'ok', null, fp, src.id)
   return ['ok', `AI 擷取 ${items.length} 筆（${pages.length + pdfs.length} 頁，${used} tokens）`]
@@ -85,9 +89,13 @@ async function runAi(src: Source, now: string): Promise<[string, string]> {
 
 // 每天跑；AI 額度用完後剩下的 AI 來源留到明天（照上次執行時間排序，久沒跑的先跑）
 let quotaOut = false
+let attempted = 0
+let failures = 0
+const failedNow = new Set<number>()
 for (const src of sources) {
   const now = new Date().toISOString()
   if (quotaOut && src.mode === 'ai') continue
+  attempted++
   try {
     if (src.mode === 'parser') {
       const msg = await runParser(src, now)
@@ -101,9 +109,12 @@ for (const src of sources) {
   } catch (e) {
     if (e instanceof QuotaExhausted) {
       quotaOut = true
+      attempted--
       console.error(`… ${e.message}，其餘 AI 來源明天再跑`)
       continue
     }
+    failures++
+    failedNow.add(src.id)
     mark.run(now, 'failed', String(e), null, src.id)
     console.error(`✗ ${src.name}：${e}`)
   }
@@ -118,18 +129,35 @@ if (today.endsWith('-01') && !quotaOut) {
   }
 }
 
+// 沒上架的場次（AI 出處對不上、資料不合理）開課後就沒有用了
+db.prepare(`UPDATE sessions SET status = 'removed' WHERE status = 'pending' AND start_date < ?`).run(today)
+
 // 摘要給管理者
 const added = (db.prepare(`SELECT count(*) n FROM sessions WHERE first_seen_at >= ?`).get(runStart) as { n: number }).n
 const pending = (db.prepare(`SELECT count(*) n FROM sessions WHERE status = 'pending' AND start_date >= ?`).get(today) as { n: number }).n
-const failed = db.prepare(`SELECT s.url, s.fail_count, s.last_error, i.name FROM sources s JOIN institutions i ON i.id = s.institution_id WHERE s.last_result = 'failed' ORDER BY s.fail_count DESC`).all() as { url: string; fail_count: number; last_error: string; name: string }[]
+const failed = db.prepare(`SELECT s.id, s.url, s.fail_count, s.last_error, i.name FROM sources s JOIN institutions i ON i.id = s.institution_id WHERE s.last_result = 'failed' AND i.mode IN ('parser', 'ai') ORDER BY s.fail_count DESC`).all() as { id: number; url: string; fail_count: number; last_error: string; name: string }[]
 const summary = [
   `收集日期：${today}`,
   `新增場次：${added}`,
-  `待審核：${pending}`,
+  `未上架（自動判定有疑慮）：${pending}`,
   `AI 用量：${tokensUsed} tokens`,
   `失敗的來源：${failed.length}`,
   ...failed.map((f) => `- ${f.name}（連續 ${f.fail_count} 次）${f.url}\n  ${f.last_error}`),
 ].join('\n')
 console.log(`\n${summary}`)
 // 收集每天跑，摘要只在週一寄
-if (process.env.ADMIN_EMAIL && new Date(`${today}T00:00:00Z`).getUTCDay() === 1) await sendMail({ to: process.env.ADMIN_EMAIL, subject: `EMT 場次每週收集摘要 ${today}`, ...layout(`每週收集摘要 ${today}`, [...summary.split('\n').filter(Boolean), { button: '前往審核', url: `${siteUrl()}/admin` }]) })
+if (process.env.ADMIN_EMAIL && new Date(`${today}T00:00:00Z`).getUTCDay() === 1) await sendMail({ to: process.env.ADMIN_EMAIL, subject: `EMT 場次每週收集摘要 ${today}`, ...layout(`每週收集摘要 ${today}`, [...summary.split('\n').filter(Boolean), { button: '查看來源狀態', url: `${siteUrl()}/admin` }]) }).catch((e) => console.error(e))
+
+// 不等週一，當天就通知：這次跑了而且剛好連續壞第 3 天的來源、這次全部失敗、
+// AI 一開始就用不了（模型全下架或金鑰失效時 AI 來源整批被跳過，不會留下失敗紀錄）
+const broke = failed.filter((f) => f.fail_count === 3 && failedNow.has(f.id))
+const allFailed = attempted > 0 && failures === attempted
+const aiDead = quotaOut && tokensUsed === 0
+if (allFailed || aiDead) process.exitCode = 1
+if (broke.length || allFailed || aiDead) {
+  await alertAdmin(allFailed ? `收集全部失敗 ${today}` : aiDead ? `AI 收集無法使用 ${today}` : `${broke.length} 個來源連續失敗 3 天`, [
+    ...(allFailed ? [`這次 ${attempted} 個來源全部失敗，可能是網路或程式問題。請查看 logs/collect.log。`] : []),
+    ...(aiDead ? ['第一個 AI 請求就失敗，AI 來源今天全部沒跑：可能是 Gemini 模型下架（404）或金鑰失效。請查看 logs/collect.log 與 GEMINI_MODEL。'] : []),
+    ...broke.map((f) => `${f.name}：${f.url}\n${f.last_error}`),
+  ])
+}

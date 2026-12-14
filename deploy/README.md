@@ -88,8 +88,8 @@ ingress:
 
 ## 監控
 
-- 外部監測：用免費的 uptime 服務（例如 Cloudflare Health Checks）定期打 `https://emt.takalawang.dev/`；首頁會讀資料庫，所以也能發現資料庫問題。
-- 收集結果每週一寄摘要給 `ADMIN_EMAIL`；寄信量到每日上限一半或碰到上限時也會寄告警。
+- 外部監測：用免費的 uptime 服務定期打 `https://emt.takalawang.dev/api/health`；網站掛掉、資料庫讀不到、或收集超過 30 小時沒跑都會回 503。
+- 寄給 `ADMIN_EMAIL` 的信：每週一收集摘要；當天告警（來源連續失敗 3 天、收集全部失敗、AI 一開始就無法使用）；收集停擺超過 30 小時由每天 09:00 的 remind 檢查（漏跑一次最晚隔天 09:00 通知）、備份失敗、提醒寄送失敗；寄信量到每日上限一半或碰到上限。
 - `/admin` 的密碼請用 20 字以上的隨機字串（`openssl rand -base64 24`）；想再加一層可在 Cloudflare Access 保護 `/admin*`。
 
 ## 備份與還原

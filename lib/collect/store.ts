@@ -26,7 +26,7 @@ export function storeRun(
       missing_count = 0, last_confirmed_at = excluded.last_confirmed_at
     RETURNING id`)
   const previous = db.prepare(`
-    SELECT location, reviewed FROM sessions
+    SELECT reviewed FROM sessions
     WHERE institution_id = ? AND level = ? AND category = ? AND start_date = ? AND county = ?`)
   const active = db.prepare(
     `SELECT id FROM sessions WHERE source_id = ? AND start_date >= ? AND status != 'removed'`,
@@ -41,13 +41,10 @@ export function storeRun(
     const seen = new Set<number>()
     for (const s of items) {
       if (s.start_date < today) continue // 已開課的場次不收
-      const prev = previous.get(institutionId, s.level, s.category, s.start_date, s.county) as
-        | { location: string | null; reviewed: string | null }
-        | undefined
-      const moved = !!(prev?.location && s.location && prev.location !== s.location)
-      const reason = validate(s, today) ?? s.flag ?? (moved ? '地點與上次不同' : null)
-      // 人工審核的決定會沿用；地點變動時重新審核
-      const reviewed = moved ? null : (prev?.reviewed ?? null)
+      const prev = previous.get(institutionId, s.level, s.category, s.start_date, s.county) as { reviewed: string | null } | undefined
+      // 全自動：有 reason 的不上架（pending），沒有就直接上架；/admin 手動決定過的照舊沿用
+      const reason = validate(s, today) ?? s.flag ?? null
+      const reviewed = prev?.reviewed ?? null
       const status = reviewed === 'rejected' ? 'removed' : reviewed === 'approved' || !reason ? 'published' : 'pending'
       const { id } = upsert.get(
         institutionId, sourceId, s.url, s.title, s.level, s.category, s.module, s.start_date, s.end_date,

@@ -10,7 +10,7 @@
 
 需要 Node 24 以上，步驟見 [README](README.md#開發)。不需要任何金鑰也能跑網站：沒有 `RESEND_API_KEY` 時信件會寫到 `data/outbox/`。
 
-`npm run collect` 會連到各機構的真實網站，沒有 `GEMINI_API_KEY` 時 AI 來源會標成失敗。開發解析器時請用測試裡的範例 HTML，不要反覆抓真實網站。
+只想看網站長什麼樣子，用 `npm run demo` 放幾筆假場次就好。`npm run collect` 會連到各機構的真實網站，沒有 `GEMINI_API_KEY` 時 AI 來源會標成失敗。開發解析器時請用測試裡的範例 HTML，不要反覆抓真實網站。
 
 ## 送出 PR 前
 

@@ -11,7 +11,8 @@ export function storeRun(
   today: string,
   now: string,
 ) {
-  // ponytail: 同機構同日同縣市若有兩個不同模組，後者會蓋掉前者；真的遇到再把模組加進去重鍵
+  // ponytail: 同機構同日同縣市若有兩個不同模組，後者會蓋掉前者（2026-12 查過天使之翼 178 場沒有撞到）；
+  // 撞到時會印警告，真的發生再把模組加進去重鍵
   const upsert = db.prepare(`
     INSERT INTO sessions (institution_id, source_id, url, title, level, category, module, start_date, end_date,
       county, location, hours, fee, quota, deadline, start_time, enrolled, full, method, status, pending_reason, evidence,
@@ -28,6 +29,12 @@ export function storeRun(
   const previous = db.prepare(`
     SELECT reviewed FROM sessions
     WHERE institution_id = ? AND level = ? AND category = ? AND start_date = ? AND county = ?`)
+  // AI 偶爾把同一場在初訓／複訓之間改判：沿用原本那筆改類別，免得多出一筆、舊的隔天才下架。
+  // 只改同一來源的：同機構的另一個來源（例如另一個課程頁）可能真的有另一種類別的場次
+  // OR IGNORE：目標類別已有一筆（例如之前下架的）時不改，照舊走新增／更新
+  const relabel = db.prepare(`
+    UPDATE OR IGNORE sessions SET category = ?
+    WHERE institution_id = ? AND source_id = ? AND level = ? AND category != ? AND start_date = ? AND county = ? AND status != 'removed'`)
   const active = db.prepare(
     `SELECT id FROM sessions WHERE source_id = ? AND start_date >= ? AND status != 'removed'`,
   )
@@ -38,9 +45,14 @@ export function storeRun(
 
   db.exec('BEGIN')
   try {
-    const seen = new Set<number>()
+    const seen = new Map<number, string | null>()
+    const key = (s: RawSession, category = s.category) => [s.level, category, s.start_date, s.county].join('|')
+    const keys = new Set(items.map((s) => key(s)))
     for (const s of items) {
       if (s.start_date < today) continue // 已開課的場次不收
+      const other = s.category === 'training' ? 'continuing' : 'training'
+      // 這次兩種類別都有時是真的兩場，不改
+      if (!keys.has(key(s, other))) relabel.run(s.category, institutionId, sourceId, s.level, s.category, s.start_date, s.county)
       const prev = previous.get(institutionId, s.level, s.category, s.start_date, s.county) as { reviewed: string | null } | undefined
       // 全自動：有 reason 的不上架（pending），沒有就直接上架；/admin 手動決定過的照舊沿用
       const reason = validate(s, today) ?? s.flag ?? null
@@ -52,7 +64,8 @@ export function storeRun(
         s.full || (s.enrolled != null && s.quota != null && s.enrolled >= s.quota) ? 1 : 0, method,
         status, reason, s.evidence ?? null, reviewed, now, now,
       ) as { id: number }
-      seen.add(id)
+      if (seen.has(id) && seen.get(id) !== s.module) console.warn(`同一天兩個模組互相覆蓋：${s.start_date} ${s.county} ${s.module}`)
+      seen.set(id, s.module)
     }
     for (const { id } of active.all(sourceId, today) as { id: number }[]) if (!seen.has(id)) miss.run(id)
     db.exec('COMMIT')

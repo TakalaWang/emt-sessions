@@ -20,6 +20,7 @@ const TOKEN_LIMIT = Number(process.env.AI_TOKEN_LIMIT ?? 3_000_000)
 const db = getDb()
 const today = todayTaipei()
 const runStart = new Date().toISOString()
+console.log(`=== 開始收集 ${runStart}`)
 let tokensUsed = 0
 
 type Source = { id: number; url: string; kind: string; fingerprint: string | null; last_result: string | null; institution_id: number; name: string; mode: string }
@@ -145,6 +146,7 @@ const summary = [
   ...failed.map((f) => `- ${f.name}（連續 ${f.fail_count} 次）${f.url}\n  ${f.last_error}`),
 ].join('\n')
 console.log(`\n${summary}`)
+console.log(`=== 結束 ${new Date().toISOString()}，耗時 ${Math.round((Date.now() - Date.parse(runStart)) / 60000)} 分鐘`)
 // 收集每天跑，摘要只在週一寄
 if (process.env.ADMIN_EMAIL && new Date(`${today}T00:00:00Z`).getUTCDay() === 1) await sendMail({ to: process.env.ADMIN_EMAIL, subject: `EMT 場次每週收集摘要 ${today}`, ...layout(`每週收集摘要 ${today}`, [...summary.split('\n').filter(Boolean), { button: '查看來源狀態', url: `${siteUrl()}/admin` }]) }).catch((e) => console.error(e))
 

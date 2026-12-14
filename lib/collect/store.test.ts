@@ -56,3 +56,29 @@ test('有疑慮的不上架、地點變動照常上架，手動決定會沿用',
   run([s('2026-12-13', { location: '乙教室' })])
   assert.equal(rows()[0].status, 'removed')
 })
+
+test('同一場被改判初訓／複訓時沿用原本那筆，不會先多一筆再下架', () => {
+  const { db, run } = setup()
+  run([s('2026-12-13', { category: 'training' })])
+  const [{ id }] = db.prepare('SELECT id FROM sessions').all() as { id: number }[]
+  run([s('2026-12-13', { category: 'continuing' })])
+  assert.deepEqual(
+    (db.prepare('SELECT id, category, status FROM sessions').all() as object[]).map((r) => ({ ...r })),
+    [{ id, category: 'continuing', status: 'published' }],
+  )
+  // 同一天真的有初訓和複訓兩場時，兩筆都保留
+  run([s('2026-12-13', { category: 'continuing' }), s('2026-12-13', { category: 'training' })])
+  assert.equal((db.prepare("SELECT count(*) n FROM sessions WHERE status = 'published'").get() as { n: number }).n, 2)
+})
+
+test('同機構的兩個來源各有一種類別的同日場次，兩筆都保留', () => {
+  const { db } = setup()
+  db.exec(`INSERT INTO sources (id, institution_id, url) VALUES (2, 1, 'https://example.org/2')`)
+  const at = (src: number, category: RawSession['category']) =>
+    storeRun(db, 1, src, 'parser', [s('2026-12-13', { category })], today, '2026-12-10T00:00:00Z')
+  for (let i = 0; i < 2; i++) { at(1, 'training'); at(2, 'continuing') }
+  assert.deepEqual(
+    (db.prepare("SELECT category, source_id, status FROM sessions ORDER BY category").all() as object[]).map((r) => ({ ...r })),
+    [{ category: 'continuing', source_id: 2, status: 'published' }, { category: 'training', source_id: 1, status: 'published' }],
+  )
+})

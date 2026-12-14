@@ -1,4 +1,4 @@
-import { mkdirSync, readdirSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, truncateSync } from 'node:fs'
 import { join } from 'node:path'
 import { getDb } from '../lib/db.ts'
 import { todayTaipei } from '../lib/dates.ts'
@@ -19,4 +19,15 @@ try {
 } catch (e) {
   process.exitCode = 1
   await alertAdmin('資料庫備份失敗', [`${file}：${e}`])
+}
+
+// 順便輪替 logs/：超過 5 MB 就複製成 .1（蓋掉舊的）再清空。用清空而不是改名，
+// 常駐的網站與 tunnel 還開著檔案，改名後它們會繼續寫進舊檔
+for (const f of existsSync('logs') ? readdirSync('logs').filter((f) => f.endsWith('.log')) : []) {
+  const path = join('logs', f)
+  if (statSync(path).size > 5 * 1024 * 1024) {
+    copyFileSync(path, `${path}.1`)
+    truncateSync(path)
+    console.log(`已輪替 ${path}`)
+  }
 }

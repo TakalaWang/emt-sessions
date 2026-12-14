@@ -20,6 +20,7 @@ export const FORM_ERRORS = {
   past: '到期日已過，無法提醒，請確認年份',
   county: '請選擇縣市',
   send: '確認信寄送失敗，請稍後再試',
+  busy: '這個網路今天送出太多次，請明天再試，或改用其他網路',
 }
 
 const newToken = () => randomBytes(32).toString('base64url')

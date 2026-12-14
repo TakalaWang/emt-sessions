@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<!-- 網站常駐。放到 ~/Library/LaunchAgents/；路徑與 Node 版本不同時要改 -->
+<!-- 網站常駐。由 deploy/install-launchd.sh 填入路徑後安裝 -->
 <dict>
   <key>Label</key>
   <string>tw.emt-sessions.web</string>
   <key>WorkingDirectory</key>
-  <string>/Users/takala/code/emt-sessions</string>
+  <string>__PROJECT__</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/takala/.nvm/versions/node/v24.15.0/bin/node</string>
+    <string>__NODE__</string>
     <string>node_modules/next/dist/bin/next</string>
     <string>start</string>
     <string>-p</string>
@@ -27,8 +27,8 @@
   <key>KeepAlive</key>
   <true/>
   <key>StandardOutPath</key>
-  <string>/Users/takala/code/emt-sessions/logs/web.log</string>
+  <string>__PROJECT__/logs/web.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/takala/code/emt-sessions/logs/web.log</string>
+  <string>__PROJECT__/logs/web.log</string>
 </dict>
 </plist>

@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { allowRequest } from '@/app/client-ip'
 import { getDb } from '@/lib/db'
 import { sendMail, siteUrl } from '@/lib/mail'
 import { getSessionSummary } from '@/lib/queries'
@@ -18,6 +19,7 @@ export async function reportAction(prev: ReportState, fd: FormData): Promise<Rep
   const error = checkReport(input)
   if (error) return fail(error)
   const db = getDb()
+  if (!(await allowRequest())) return fail('這個網路今天送出太多次，請明天再試，或改用其他網路。')
   if (!addReport(db, input, new Date().toISOString())) return fail('今天收到的回報已達上限，請明天再試。')
   // 管理者信箱不公開：回報先存進資料庫（/admin 看得到），再寄通知；寄信失敗不影響回報
   const to = process.env.ADMIN_EMAIL

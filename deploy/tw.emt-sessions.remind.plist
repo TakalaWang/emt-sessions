@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<!-- 每天 09:00 寄到期提醒。放到 ~/Library/LaunchAgents/ -->
+<!-- 每天 09:00 寄到期提醒。由 deploy/install-launchd.sh 填入路徑後安裝 -->
 <dict>
   <key>Label</key>
   <string>tw.emt-sessions.remind</string>
   <key>WorkingDirectory</key>
-  <string>/Users/takala/code/emt-sessions</string>
+  <string>__PROJECT__</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/Users/takala/.nvm/versions/node/v24.15.0/bin/node</string>
+    <string>__NODE__</string>
     <string>--env-file-if-exists=.env</string>
     <string>scripts/remind.ts</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>
   <key>StandardOutPath</key>
-  <string>/Users/takala/code/emt-sessions/logs/remind.log</string>
+  <string>__PROJECT__/logs/remind.log</string>
   <key>StandardErrorPath</key>
-  <string>/Users/takala/code/emt-sessions/logs/remind.log</string>
+  <string>__PROJECT__/logs/remind.log</string>
 </dict>
 </plist>

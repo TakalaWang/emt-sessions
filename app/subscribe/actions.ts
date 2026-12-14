@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { allowRequest } from '@/app/client-ip'
 import { getDb } from '@/lib/db'
 import { layout } from '@/lib/mail-layout'
 import { mailEnabled, sendMail, siteUrl } from '@/lib/mail'
@@ -24,6 +25,8 @@ export async function subscribeAction(prev: SubscribeState, fd: FormData): Promi
   })
   const error = isEmail(email) ? checkCert(cert) : FORM_ERRORS.email
   if (error) return fail(error)
+  // 同一 IP 超過次數時明講（不會洩漏任何地址的資訊），免得使用者以為信寄出了
+  if (!(await allowRequest())) return fail(FORM_ERRORS.busy)
   const token = subscribe(getDb(), email, cert, new Date().toISOString())
   // 超過當日上限時不寄信，但畫面一樣，避免被拿來探測或轟炸信箱
   if (token) {
@@ -62,7 +65,7 @@ export async function resendManageLinkAction(fd: FormData) {
     | { token: string }
     | undefined
   // 不論地址有沒有訂閱，畫面都一樣，避免洩漏誰訂閱了
-  if (sub && canSendUserMail(db, email, now)) {
+  if (sub && canSendUserMail(db, email, now) && (await allowRequest())) {
     logMail(db, email, 'manage-link', now)
     await sendMail({
       to: email,

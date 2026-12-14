@@ -1,6 +1,8 @@
-# 部署到 takala-server（macOS）
+# 部署到正式機（macOS）
 
-takala-server 是 Tailscale 上的 macOS 主機（時區須為 Asia/Taipei）。專案放在 `~/code/emt-sessions`，Node 用 nvm 的 `v24.15.0`，網站聽 `127.0.0.1:3210`，對外經 Cloudflare Tunnel 到 `https://emt.takalawang.dev`。路徑或 Node 版本不同時，改 `deploy/*.plist` 與 `deploy/deploy.sh`。
+正式機是一台可以 ssh 登入的 macOS 主機（時區須為 Asia/Taipei）。專案放在 `~/code/emt-sessions`，Node 用 nvm 的預設版本（24 以上），網站聽 `127.0.0.1:3210`，對外經 Cloudflare Tunnel 到正式網址（本站是 `https://emt.takalawang.dev`）。
+
+在開發機的 `.env` 寫上 `DEPLOY_HOST=<ssh 主機名稱>`（或部署時用環境變數指定）。
 
 ## 平常更新
 
@@ -22,7 +24,7 @@ deploy/deploy.sh
 
 ```bash
 cd ~/code/emt-sessions
-export PATH=$HOME/.nvm/versions/node/v24.15.0/bin:$PATH   # 需要 Node 24 以上
+nvm use 24   # 需要 Node 24 以上
 cp .env.example .env && chmod 600 .env   # 填入各項設定
 mkdir -p logs
 npm run seed           # 匯入 data/institutions.tsv
@@ -31,14 +33,12 @@ npm run collect        # 第一次收集
 
 ### 網站常駐與排程（launchd）
 
-macOS 不允許透過 SSH 安裝 crontab，所以網站和排程都用 LaunchAgent。LaunchAgent 只在該使用者登入桌面時執行，主機重開後要確定有自動登入。
+macOS 不允許透過 SSH 安裝 crontab，所以網站和排程都用 LaunchAgent。LaunchAgent 只在該使用者登入桌面時執行；開了 FileVault 的主機重開後，要有人在開機畫面輸入密碼登入（計畫內重開可用 `sudo fdesetup authrestart` 免輸入）。
+
+`deploy/*.plist` 裡的路徑是佔位符，用安裝腳本填入這台機器的專案路徑、Node 與 cloudflared 位置後安裝（可重複執行）：
 
 ```bash
-cp deploy/tw.emt-sessions.*.plist ~/Library/LaunchAgents/
-for j in web collect remind backup tunnel; do
-  launchctl bootout gui/$(id -u)/tw.emt-sessions.$j 2>/dev/null && sleep 2   # bootout 是非同步，馬上 bootstrap 會失敗
-  launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/tw.emt-sessions.$j.plist
-done
+deploy/install-launchd.sh
 curl -I http://127.0.0.1:3210/
 ```
 
@@ -48,11 +48,11 @@ curl -I http://127.0.0.1:3210/
 | `tunnel` | 常駐（Cloudflare Tunnel） | `logs/tunnel.log` |
 | `collect` | 每天 03:00（摘要信只在週一寄） | `logs/collect.log` |
 | `remind` | 每天 09:00；寄送失敗會寄信通知 `ADMIN_EMAIL`，並清掉過期的未確認資料 | `logs/remind.log` |
-| `backup` | 每天 04:00，保留 30 份 | `logs/backup.log` |
+| `backup` | 每天 04:00，保留 30 份；順便輪替記錄檔 | `logs/backup.log` |
 
 手動跑一次：`launchctl kickstart gui/$(id -u)/tw.emt-sessions.collect`
 
-記錄檔不會自動輪替。要輪替的話，用 macOS 內建的 newsyslog：在 `/etc/newsyslog.d/emt-sessions.conf` 寫一行 `/Users/takala/code/emt-sessions/logs/*.log takala:staff 644 7 5120 * GJ`（超過 5 MB 輪替，保留 7 份）。
+記錄檔由每天的 `backup` 順便輪替：超過 5 MB 就複製成 `.log.1` 再清空。
 
 ### 對外公開（Cloudflare Tunnel）
 
@@ -68,7 +68,7 @@ cloudflared tunnel route dns emt-sessions emt.takalawang.dev
 
 ```yaml
 tunnel: emt-sessions
-credentials-file: /Users/takala/.cloudflared/<tunnel-id>.json
+credentials-file: /Users/<使用者>/.cloudflared/<tunnel-id>.json
 ingress:
   - hostname: emt.takalawang.dev
     service: http://127.0.0.1:3210
@@ -76,6 +76,12 @@ ingress:
 ```
 
 常駐由上面的 `tunnel` LaunchAgent 負責。`.env` 的 `SITE_URL` 要是正式網址。
+
+cloudflared 用 Homebrew 安裝，不會自己更新（tunnel 紀錄出現 `is outdated` 時）。更新：
+
+```bash
+brew upgrade cloudflared && launchctl kickstart -k gui/$(id -u)/tw.emt-sessions.tunnel
+```
 
 ### 寄信（Resend）
 

@@ -27,7 +27,7 @@
 npm ci
 cp .env.example .env     # 開發時大多可留空；信件會寫到 data/outbox/
 npm run seed             # 匯入 data/institutions.tsv
-npm run collect          # 收集場次（會連到各機構官網）
+npm run demo             # 放 12 筆假場次，不連外；要真實資料改跑 npm run collect（會連到各機構官網）
 npm run dev              # http://localhost:3000
 ```
 

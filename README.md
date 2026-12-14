@@ -80,3 +80,9 @@ data/institutions.tsv ──seed──▶ SQLite（data/emt.db）◀──collec
 - 程式碼：[MIT](LICENSE)
 - 機構名單（`data/*.tsv`）：[CC BY 4.0](data/LICENSE.md)，轉用請標示出處
 - 各機構官網的課程公告著作權屬於原機構
+
+## 版本維護
+
+[更新紀錄](CHANGELOG.md) · [社群守則](CODE_OF_CONDUCT.md) · [部署與排程](deploy/README.md)
+
+Renovate 設定在台北時間週一上午 8 點前提出例行相依套件與 GitHub Actions 更新。請先檢查 CI 和版本差異，尤其是 Next.js 與 Node.js 的相容性。合併後仍須依部署手冊更新正式機。

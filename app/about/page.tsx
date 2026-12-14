@@ -19,6 +19,7 @@ const HOW = [
 
 export default function AboutPage() {
   const contact = process.env.CONTACT_EMAIL
+  const donate = process.env.DONATE_URL
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-10 [&>h2]:mt-10 [&>h2]:mb-3">
       <h1 className="page-title mb-4">關於與資料來源</h1>
@@ -48,11 +49,15 @@ export default function AboutPage() {
         <li>回報錯誤時留下的 Email 只用來回覆該則回報，180 天後連同回報一起刪除。</li>
         <li>依個人資料保護法，你可以查詢、閱覽、要求複本、補充更正、停止處理或刪除你的資料{contact ? <>，請來信 <a href={`mailto:${contact}`}>{contact}</a></> : '，請使用管理連結'}。</li>
       </ul>
-      <h2 className="section-title">支持本站</h2>
-      <p>
-        本站免費、不放廣告。如果它幫你找到了課程，歡迎
-        <a href="https://portaly.cc/TakalaWang" target="_blank" rel="noopener noreferrer">請我喝杯咖啡</a>。
-      </p>
+      {donate && (
+        <>
+          <h2 className="section-title">支持本站</h2>
+          <p>
+            本站免費、不放廣告。如果它幫你找到了課程，歡迎
+            <a href={donate} target="_blank" rel="noopener noreferrer">請我喝杯咖啡</a>。
+          </p>
+        </>
+      )}
       <p className="mt-10 text-sm text-muted-foreground">
         查詢自己的受訓紀錄與證照效期：
         <a href="https://ems.mohw.gov.tw/EMTHome/TrainingHistory" target="_blank" rel="noopener noreferrer">

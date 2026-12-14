@@ -44,7 +44,7 @@ npm run dev              # http://localhost:3000
 
 | 路徑 | 內容 |
 |---|---|
-| `app/` | 頁面、server actions、API（`api/email-events` 收 Resend webhook，`api/unsubscribe` 一鍵取消訂閱） |
+| `app/` | 頁面、server actions、API（`api/health` 健康檢查，`api/unsubscribe` 一鍵取消訂閱） |
 | `components/` | 共用元件；`components/smoothui/` 是第三方元件原始碼，不要改 |
 | `lib/` | 資料庫（`db.ts`，所有資料表都在這）、查詢、寄信、到期提醒、訂閱 |
 | `lib/collect/` | 收集：禮貌抓取與 robots.txt、各站解析器、Gemini 擷取、驗證、寫入 |
@@ -57,7 +57,7 @@ npm run dev              # http://localhost:3000
 
 ```
 data/institutions.tsv ──seed──▶ SQLite（data/emt.db）◀──collect（每天 03:00：解析器或 Gemini）
-網站（next start）讀寫 SQLite ── remind（每天 09:00）──▶ Resend ──webhook──▶ /api/email-events（退信停寄）
+網站（next start）讀寫 SQLite ── remind（每天 09:00）──▶ Resend（退信與垃圾信檢舉的地址由 Resend 自動封鎖）
 ```
 
 全自動，不需要人工審核。場次狀態：`published`（上架）、`pending`（自動判定不上架：AI 給的日期在原文找不到，或資料不合理；開課後自動清掉）、`removed`（連續兩次收集都沒出現）。AI 來源原本有場次卻抽到零筆時當成失敗，不拿來下架。

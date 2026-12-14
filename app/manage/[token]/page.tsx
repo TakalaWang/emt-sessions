@@ -1,8 +1,8 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { BellOff, BellRing, Plus, TriangleAlert } from 'lucide-react'
+import { BellOff, BellRing, Plus } from 'lucide-react'
 import { getDb } from '@/lib/db'
-import { bySubscriberToken, USER_STOPPED } from '@/lib/subscriptions'
+import { bySubscriberToken } from '@/lib/subscriptions'
 import { LEVEL_LABEL } from '@/lib/types'
 import { SubmitButton } from '@/components/submit-button'
 import { CertFields } from '@/components/cert-fields'
@@ -25,11 +25,11 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/m
   if (!data) notFound()
   const { sub, certs } = data
   const hidden = <input type="hidden" name="token" value={token} />
-  const status = !sub.stopped_at ? 'on' : sub.stop_reason === USER_STOPPED ? 'stopped' : 'bounced'
+  const on = !sub.stopped_at
   const toggle = (
     <form action={sub.stopped_at ? resumeAction : stopAction}>
       {hidden}
-      <SubmitButton variant={status === 'bounced' ? 'default' : 'outline'} size="sm">
+      <SubmitButton variant="outline" size="sm">
         {sub.stopped_at ? '恢復寄信' : '停止寄信'}
       </SubmitButton>
     </form>
@@ -55,22 +55,20 @@ export default async function ManagePage({ params, searchParams }: PageProps<'/m
         id="stop"
         aria-label="寄信狀態"
         className={`flex flex-wrap items-center gap-3 rounded-xl border px-4 py-3.5 sm:px-5 ${
-          status === 'on' ? 'border-primary/20 bg-accent' : status === 'bounced' ? 'border-amber/40 bg-amber/10' : 'bg-muted'
+          on ? 'border-primary/20 bg-accent' : 'bg-muted'
         }`}
       >
-        {status === 'on' ? (
+        {on ? (
           <BellRing aria-hidden className="size-5 shrink-0 text-accent-foreground" />
-        ) : status === 'bounced' ? (
-          <TriangleAlert aria-hidden className="size-5 shrink-0 text-amber-ink" />
         ) : (
           <BellOff aria-hidden className="size-5 shrink-0 text-muted-foreground" />
         )}
         <div className="min-w-0 flex-1">
           <div className="font-medium">
-            {status === 'on' ? '提醒寄送中' : status === 'bounced' ? '寄信失敗，已暫停' : '已停止寄信'}
+            {on ? '提醒寄送中' : '已停止寄信'}
           </div>
           <div className="truncate text-sm text-muted-foreground">
-            {status === 'bounced' ? '請確認信箱可正常收信後再恢復' : sub.email}
+            {sub.email}
           </div>
         </div>
         {toggle}

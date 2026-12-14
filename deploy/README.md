@@ -83,8 +83,9 @@ ingress:
 
 1. 在 Resend 新增網域，依指示在 Cloudflare DNS 加 SPF、DKIM 記錄，等驗證通過。
 2. 建 API key 填入 `RESEND_API_KEY`，`MAIL_FROM` 用已驗證網域的地址。
-3. 新增 webhook：網址 `https://<網域>/api/email-events`，勾選 `email.bounced` 與 `email.complained`，把簽章金鑰填入 `RESEND_WEBHOOK_SECRET`。
-4. 重啟網站。
+3. 重啟網站。
+
+永久退信與垃圾信檢舉的地址由 Resend 自動加入封鎖名單（suppression list），之後寄給它們的信不會送出，不需要另外設定 webhook。
 
 ## 監控
 

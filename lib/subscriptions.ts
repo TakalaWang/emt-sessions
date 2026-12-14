@@ -182,7 +182,6 @@ export function regenerateToken(db: DatabaseSync, subscriberId: number): string 
   return token
 }
 
-// 退信或垃圾信檢舉：停止寄送
 // 每天清掉不再需要的資料：未確認的地址與證照、過期的確認權杖、超過計數期間的寄信紀錄
 export function purgeStale(db: DatabaseSync, now: string) {
   const ago = (days: number) => new Date(Date.parse(now) - days * 86_400_000).toISOString()
@@ -192,8 +191,4 @@ export function purgeStale(db: DatabaseSync, now: string) {
   db.prepare('DELETE FROM email_log WHERE sent_at < ?').run(ago(1))
   db.prepare('DELETE FROM mail_sends WHERE sent_at < ?').run(ago(31))
   db.prepare('DELETE FROM reports WHERE created_at < ?').run(ago(180))
-}
-
-export function stopByEmail(db: DatabaseSync, email: string, reason: string, now: string) {
-  db.prepare('UPDATE subscribers SET stopped_at = ?, stop_reason = ? WHERE email = ?').run(now, reason, normalizeEmail(email))
 }

@@ -1,12 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createHmac } from 'node:crypto'
 import { openDb } from './db.ts'
 import {
-  MAX_MAILS_PER_DAY, bySubscriberToken, checkCert, confirm, deleteSubscriber, purgeStale, regenerateToken, stopByEmail, subscribe,
+  MAX_MAILS_PER_DAY, bySubscriberToken, checkCert, confirm, deleteSubscriber, purgeStale, regenerateToken, subscribe,
   updateCertificate,
 } from './subscriptions.ts'
-import { verifyWebhook } from './webhook.ts'
 import { isAdmin } from './admin.ts'
 
 const cert = { level: 'EMT-1', expiry_date: '2027-05-01', county: '台南' }
@@ -49,7 +47,7 @@ test('同一 Email 每天寄信有上限', () => {
   assert.ok(subscribe(db, 'a@example.org', cert, later(24 * 60 + 1)), '隔天恢復')
 })
 
-test('改到期日會清掉提醒紀錄；重新產生連結；退信停寄；刪除全部', () => {
+test('改到期日會清掉提醒紀錄；重新產生連結；刪除全部', () => {
   const db = openDb(':memory:')
   const manage = confirm(db, subscribe(db, 'a@example.org', cert, now)!, now)!
   const { sub, certs } = bySubscriberToken(db, manage)!
@@ -59,21 +57,11 @@ test('改到期日會清掉提醒紀錄；重新產生連結；退信停寄；�
 
   const fresh = regenerateToken(db, sub.id)
   assert.equal(bySubscriberToken(db, manage), null, '舊連結失效')
-  stopByEmail(db, 'A@Example.org', '退信', now)
-  assert.equal(bySubscriberToken(db, fresh)!.sub.stopped_at, now)
+  assert.ok(bySubscriberToken(db, fresh), '新連結可用')
 
   deleteSubscriber(db, sub.id)
   for (const t of ['subscribers', 'certificates', 'confirmations', 'email_log'])
     assert.equal((db.prepare(`SELECT count(*) n FROM ${t}`).get() as { n: number }).n, 0, t)
-})
-
-test('verifyWebhook', () => {
-  const secret = `whsec_${Buffer.from('k'.repeat(24)).toString('base64')}`
-  const body = '{"type":"email.bounced"}'
-  const sig = createHmac('sha256', Buffer.from('k'.repeat(24))).update(`m1.1000.${body}`).digest('base64')
-  assert.equal(verifyWebhook(secret, { id: 'm1', timestamp: '1000', signature: `v1,xxx v1,${sig}` }, body, 1100), true)
-  assert.equal(verifyWebhook(secret, { id: 'm1', timestamp: '1000', signature: `v1,${sig}` }, body + ' ', 1100), false)
-  assert.equal(verifyWebhook(secret, { id: 'm1', timestamp: '1000', signature: `v1,${sig}` }, body, 2000), false)
 })
 
 test('isAdmin', () => {

@@ -16,3 +16,12 @@ test('同一個 IPv6 /64 網段算同一個來源', () => {
   assert.equal(allowIp('2001:db8:1:2::ffff', t + 20), false)
   assert.equal(allowIp('2001:db8:1:3::1', t + 20), true)
 })
+
+test('IPv6 縮寫寫法展開後再比對', async () => {
+  const { keyOf } = await import('./ip-limit.ts')
+  assert.equal(keyOf('2001:db8::1'), keyOf('2001:0db8:0000:0000:ffff::2'))
+  assert.equal(keyOf('2001:DB8:0:0:1:2:3:4'), '2001:0db8:0000:0000')
+  assert.equal(keyOf('::ffff:1.2.3.4'), '1.2.3.4')
+  assert.equal(keyOf('1.2.3.4'), '1.2.3.4')
+  assert.notEqual(keyOf('2001:db8:0:1::1'), keyOf('2001:db8:0:2::1'))
+})

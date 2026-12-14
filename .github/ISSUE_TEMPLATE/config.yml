@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 單一場次的資料錯誤
+    url: https://emt.takalawang.dev/report
+    about: 場次的日期、費用、名額跟官網不一樣，或已經取消，直接在網站上回報最快
+  - name: 資安問題
+    url: https://github.com/TakalaWang/emt-sessions/security/advisories/new
+    about: 請私下回報，不要開公開的 issue

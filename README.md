@@ -6,6 +6,8 @@
 ![Node 24](https://img.shields.io/badge/Node-24-339933?logo=node.js&logoColor=white)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
 ![SQLite](https://img.shields.io/badge/SQLite-node%3Asqlite-003B57?logo=sqlite&logoColor=white)
+[![CI](https://github.com/TakalaWang/emt-sessions/actions/workflows/ci.yml/badge.svg)](https://github.com/TakalaWang/emt-sessions/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 [![網站首頁截圖](docs/screenshot.png)](https://emt.takalawang.dev)
 
@@ -68,3 +70,19 @@ data/institutions.tsv ──seed──▶ SQLite（data/emt.db）◀──collec
 - 訂閱只收 Email、級別、到期日、縣市。
 
 產品定位與設計原則見 [PRODUCT.md](PRODUCT.md)。
+
+## 參與貢獻
+
+歡迎回報資料錯誤、補充訓練機構或幫忙寫解析器，請先讀 [CONTRIBUTING.md](CONTRIBUTING.md)。資安問題請依 [SECURITY.md](SECURITY.md) 私下回報。
+
+<!-- 贊助：帳號建好後換成真的連結，並一起設定 .github/FUNDING.yml
+## 支持這個專案
+
+這個網站免費、不放廣告。如果它幫你找到了課程，歡迎[請我喝杯咖啡](https://buymeacoffee.com/使用者名稱) ☕
+-->
+
+## 授權
+
+- 程式碼：[MIT](LICENSE)
+- 機構名單（`data/*.tsv`）：[CC BY 4.0](data/LICENSE.md)，轉用請標示出處
+- 各機構官網的課程公告著作權屬於原機構

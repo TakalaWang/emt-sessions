@@ -1,0 +1,23 @@
+name: 新增或修正訓練機構
+description: 名單缺了某家機構、官網或課程頁網址改了
+title: '[機構] '
+labels: [data]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 機構名稱
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 課程公告頁網址
+      description: 列出 EMT 課程的那一頁，不是首頁；不收 Facebook、LINE、Google 表單
+    validations:
+      required: true
+  - type: textarea
+    id: note
+    attributes:
+      label: 補充
+      description: 例如縣市、可辦理的最高級別、原本的網址

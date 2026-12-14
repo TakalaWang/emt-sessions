@@ -1,0 +1,21 @@
+name: 網站或程式問題
+description: 頁面壞掉、功能不正常、收不到提醒信
+title: '[問題] '
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 發生什麼事
+      description: 哪個頁面、做了什麼、看到什麼
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 預期應該怎樣
+  - type: input
+    id: device
+    attributes:
+      label: 裝置與瀏覽器
+      placeholder: 例如 iPhone Safari、Windows Chrome

@@ -24,6 +24,11 @@ export default function AboutPage() {
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-10 [&>h2]:mt-10 [&>h2]:mb-3">
       <h1 className="page-title mb-4">關於與資料來源</h1>
       <p>本站彙整各 EMT 訓練機構公開在官網上的訓練與繼續教育場次，方便依縣市、級別與日期查詢。報名一律連回各機構官網。</p>
+      <p>
+        程式碼以 MIT 授權公開在{' '}
+        <a href="https://github.com/TakalaWang/emt-sessions" target="_blank" rel="noopener noreferrer">GitHub</a>
+        ，歡迎一起補上機構或解析器。
+      </p>
       <h2 className="section-title">怎麼收集</h2>
       <ul className="space-y-3">
         {HOW.map(([Icon, text]) => (

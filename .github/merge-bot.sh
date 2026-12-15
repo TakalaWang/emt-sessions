@@ -21,18 +21,26 @@ else
   [[ $sha == "$EXPECTED_SHA" ]]
 fi
 
-# GITHUB_TOKEN PR events require approval. Dispatch CI explicitly on the exact head.
-since=$(date -u +%FT%TZ)
-gh workflow run ci.yml --ref "$branch"
+# Only the PR run counts toward branch protection. Never approve an unrelated fork or workflow.
+for ((i=0; i<24; i++)); do
+  id=$(gh api "$api/actions/workflows/ci.yml/runs?event=pull_request&head_sha=$sha" |
+    jq -r --arg repo "$GITHUB_REPOSITORY" --arg branch "$branch" --argjson pr "$number" '
+      [.workflow_runs[] | select(.actor.login=="github-actions[bot]" and
+        .head_repository.full_name==$repo and .head_branch==$branch and
+        any(.pull_requests[]; .number==$pr))][0].id // empty')
+  if [[ $id =~ ^[0-9]+$ ]]; then break; fi
+  sleep 5
+done
+[[ $id =~ ^[0-9]+$ ]]
 for ((i=0; i<100; i++)); do
-  sleep 12
-  status=$(gh api "$api/actions/workflows/ci.yml/runs?event=workflow_dispatch&head_sha=$sha&branch=$branch" |
-    jq -r --arg since "$since" '[.workflow_runs[]|select(.created_at >= $since)][0].conclusion // "waiting"')
+  status=$(gh api "$api/actions/runs/$id" --jq '.conclusion // "waiting"')
   case "$status" in
-    waiting) continue ;;
+    action_required) gh api --method POST "$api/actions/runs/$id/approve" ;;
+    waiting) ;;
     success) break ;;
-    *) echo "CI: $status"; exit 1 ;;
+    *) echo "CI $id: $status"; exit 1 ;;
   esac
+  sleep 12
 done
 [[ $status == success ]]
 gh api --method PUT "$api/pulls/$number/merge" -f sha="$sha" -f merge_method=squash \

@@ -7,10 +7,19 @@ case "$branch" in
   release-please--branches--main--components--*) files='^([.]release-please-manifest[.]json|CHANGELOG[.]md|package(-lock)?[.]json)$' ;;
   *) exit 1 ;;
 esac
-pr=$(gh api "$api/pulls?base=main&state=open&head=$GITHUB_REPOSITORY_OWNER:$branch" |
-  jq -e --arg repo "$GITHUB_REPOSITORY" 'select(length==1) | .[0] | select(.user.login=="github-actions[bot]" and .draft==false and .head.repo.full_name==$repo)')
+# The PR API can still return the previous head immediately after an update.
+for ((i=0; i<24; i++)); do
+  pr=$(gh api "$api/pulls?base=main&state=open&head=$GITHUB_REPOSITORY_OWNER:$branch" |
+    jq -c --arg repo "$GITHUB_REPOSITORY" 'select(length==1) | .[0] | select(.user.login=="github-actions[bot]" and .draft==false and .head.repo.full_name==$repo)')
+  sha=$(jq -r '.head.sha // empty' <<<"$pr")
+  if [[ $sha =~ ^[a-f0-9]{40}$ ]]; then
+    parent=$(gh api "$api/commits/$sha" --jq '.parents[0].sha')
+    if [[ $parent == "$GITHUB_SHA" ]]; then break; fi
+  fi
+  sleep 5
+done
+[[ -n $sha && ${parent:-} == "$GITHUB_SHA" ]]
 number=$(jq -r .number <<<"$pr")
-sha=$(jq -r .head.sha <<<"$pr")
 title=$(jq -r .title <<<"$pr")
 gh api "$api/pulls/$number/files" --paginate --slurp |
   jq -e --arg pattern "$files" 'flatten | length>0 and all(.[]; (.filename|test($pattern)) and .status!="renamed")'

@@ -1,22 +1,26 @@
 name: Verify production
 on:
+  workflow_dispatch:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
 permissions:
   contents: read
+  issues: write
 jobs:
   verify:
-    if: github.event.workflow_run.conclusion == 'success' && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+    if: >-
+      github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
-    timeout-minutes: 16
+    timeout-minutes: 22
     steps:
       - env:
-          SHA: ${{ github.event.workflow_run.head_sha }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          for _ in {1..25}; do
+          for _ in {1..36}; do
             latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
             if [[ "$latest" != "$SHA" ]]; then exit 0; fi
             if [[ $(curl -fs --max-time 10 https://emt.takalawang.dev/api/revision) == "$SHA" ]] &&
@@ -25,3 +29,9 @@ jobs:
           done
           echo "::error::Production has not activated $SHA. Check logs/delivery.log."
           exit 1
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --assignee "$GITHUB_REPOSITORY_OWNER" \
+            --title "正式站版本驗證失敗" --body "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

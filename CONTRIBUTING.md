@@ -34,3 +34,11 @@ npm run typecheck && npm run lint && npm test
 ## 行為準則
 
 請友善、尊重地交流。參與本專案即表示同意遵守 [Contributor Covenant 2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/)。
+
+## Releases and diagnostics
+
+Use Conventional Commits for squash titles. A `fix` increments the patch version, a `feat` the minor version and a breaking change the major version. Release Please maintains a version PR on main. Review the changelog and CI before merging it to publish a GitHub Release and tag.
+
+Lighthouse CI audits the local production build of the homepage three times. The median must reach 75 for performance, 90 for accessibility and 90 for SEO. Download the Lighthouse artifact from the CI run within seven days.
+
+Search `logs/web.log` for `runtime_error`. Browser exceptions and rejected promises are grouped by error type and generated line/column, up to five distinct reports per page load. Treat browser events as untrusted. The reporter omits messages, URLs, raw stacks and user content. Server events include the operation. Run `node --test .github/check-errors.mjs` to verify the payload locally.

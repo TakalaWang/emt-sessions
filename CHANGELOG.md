@@ -1,5 +1,18 @@
 # 更新紀錄
 
+## [1.2.0](https://github.com/TakalaWang/emt-sessions/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* automate verified releases and production recovery ([#6](https://github.com/TakalaWang/emt-sessions/issues/6)) ([bfab374](https://github.com/TakalaWang/emt-sessions/commit/bfab3741270984fef080c99235dc15d42e4db684))
+
+
+### Bug Fixes
+
+* run required PR checks on validated automation commits ([#9](https://github.com/TakalaWang/emt-sessions/issues/9)) ([dfe0100](https://github.com/TakalaWang/emt-sessions/commit/dfe0100243bcea2d9a5c7e96d16471cd615d061c))
+* wait for the bot branch to include the triggering main commit ([#11](https://github.com/TakalaWang/emt-sessions/issues/11)) ([f5a2922](https://github.com/TakalaWang/emt-sessions/commit/f5a29224671bc308211ca24004e2338104a859be))
+
 ## [1.1.0](https://github.com/TakalaWang/emt-sessions/compare/v1.0.0...v1.1.0) (2026-12-15)
 
 

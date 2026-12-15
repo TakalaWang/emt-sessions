@@ -85,4 +85,4 @@ data/institutions.tsv ──seed──▶ SQLite（data/emt.db）◀──collec
 
 [更新紀錄](CHANGELOG.md) · [社群守則](CODE_OF_CONDUCT.md) · [部署與排程](deploy/README.md)
 
-Renovate 設定在台北時間週一上午 8 點前提出例行相依套件與 GitHub Actions 更新。請先檢查 CI 和版本差異，尤其是 Next.js 與 Node.js 的相容性。合併後仍須依部署手冊更新正式機。
+Renovate 設定在台北時間週一上午 8 點前提出例行相依套件與 GitHub Actions 更新。次版本與修補更新通過 CI 後可自動合併，主版本與外部貢獻仍需人工確認。正式機每三分鐘檢查一次，僅部署通過 CI 的最新 main。

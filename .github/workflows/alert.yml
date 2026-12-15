@@ -1,0 +1,20 @@
+name: Delivery failure
+on:
+  workflow_run:
+    workflows: ["Release Please", "CI", "Verify production"]
+    branches: [main]
+    types: [completed]
+permissions:
+  issues: write
+jobs:
+  notify:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          JOB: ${{ github.event.workflow_run.name }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --assignee "$GITHUB_REPOSITORY_OWNER" \
+            --title "交付失敗 · $JOB" --body "請檢查執行紀錄與正式站狀態。$RUN_URL"

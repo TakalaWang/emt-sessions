@@ -1,8 +1,26 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "group:allNonMajor"],
+  "extends": [
+    "config:recommended"
+  ],
   "timezone": "Asia/Taipei",
-  "schedule": ["* 0-7 * * 1"],
+  "schedule": [
+    "* 0-7 * * 1"
+  ],
   "prConcurrentLimit": 3,
-  "automerge": false
+  "automerge": false,
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "minor",
+        "patch"
+      ],
+      "groupName": "compatible updates",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": true,
+      "semanticCommitType": "fix"
+    }
+  ],
+  "semanticCommits": "enabled"
 }

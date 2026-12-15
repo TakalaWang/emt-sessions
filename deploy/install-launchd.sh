@@ -15,7 +15,7 @@ for f in deploy/tw.emt-sessions.*.plist; do
 done
 echo "已產生到 $OUT（node：$NODE）"
 [ "$OUT" = "$AGENTS" ] || exit 0
-for j in web collect remind backup tunnel; do
+for j in web collect remind backup tunnel delivery; do
   launchctl bootout "gui/$(id -u)/tw.emt-sessions.$j" 2>/dev/null && sleep 2 # bootout 是非同步，馬上 bootstrap 會失敗
   launchctl bootstrap "gui/$(id -u)" "$AGENTS/tw.emt-sessions.$j.plist"
 done

@@ -1,7 +1,7 @@
 name: Delivery failure
 on:
   workflow_run:
-    workflows: ["Release Please", "CI", "Verify production"]
+    workflows: ["Release Please", "CI"]
     branches: [main]
     types: [completed]
 permissions:

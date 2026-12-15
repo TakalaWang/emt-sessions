@@ -56,6 +56,7 @@ gh api --method PUT "$api/pulls/$number/merge" -f sha="$sha" -f merge_method=squ
   -f commit_title="$title (#$number)" -f commit_message='' | jq -e '.merged'
 # A merge made with GITHUB_TOKEN does not trigger push workflows.
 gh workflow run ci.yml --ref main
+gh workflow run verify.yml --ref main
 if [[ $branch == release-please--* ]]; then
   gh workflow run release.yml --ref main
 fi

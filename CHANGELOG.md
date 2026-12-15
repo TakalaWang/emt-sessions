@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.1.0](https://github.com/TakalaWang/emt-sessions/compare/v1.0.0...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* automate releases, report runtime errors and audit pages with Lighthouse CI ([#3](https://github.com/TakalaWang/emt-sessions/issues/3)) ([de83ddb](https://github.com/TakalaWang/emt-sessions/commit/de83ddba0897cef5b0d166f3e1501d8f652b0838))
+
 ## [1.0.0](https://github.com/TakalaWang/emt-sessions/releases/tag/v1.0.0) · 2026-12-15
 
 首個正式版本，整合全台救護技術員課程與證照提醒。

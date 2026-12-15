@@ -4,7 +4,13 @@
 
 在開發機的 `.env` 寫上 `DEPLOY_HOST=<ssh 主機名稱>`（或部署時用環境變數指定）。
 
-## 平常更新
+## 自動更新
+
+正式機的 `tw.emt-sessions.delivery` 每三分鐘執行 `deploy/pull.sh`，只接受本儲存庫 main 的 push 或 workflow_dispatch 成功紀錄。安裝與建置使用獨立暫存目錄。切換前再核對 main，保留前一版到 `~/code/emt-sessions-previous`。正式站首頁或 `/api/revision` 驗證失敗會還原程式，不還原資料庫。GitHub 的 Verify production 逾時會開立指派給維護者的 Issue。
+
+查閱 `logs/delivery.log`。失敗版本記在 `~/code/emt-failed-revision`，不會反覆切換。修正後可推送新提交，或確認原因排除後刪除該標記並執行 `launchctl kickstart "gui/$(id -u)/tw.emt-sessions.delivery"`。手動維護前先停用 delivery，完成後再啟動。
+
+## 手動維護
 
 在開發機：
 

@@ -37,7 +37,7 @@ npm run typecheck && npm run lint && npm test
 
 ## Releases and diagnostics
 
-Use Conventional Commits for squash titles. A `fix` increments the patch version, a `feat` the minor version and a breaking change the major version. Release Please maintains a version PR on main. Review the changelog and CI before merging it to publish a GitHub Release and tag.
+Use Conventional Commits for squash titles. A `fix` increments the patch version, a `feat` the minor version and a breaking change the major version. Release Please maintains a version PR on main. Verified bot release PRs merge after CI. The resulting tag and GitHub Release are published automatically. Renovate may merge minor and patch updates after required checks. Major dependency upgrades and external contributions still need a maintainer.
 
 Lighthouse CI audits the local production build of the homepage three times. The median must reach 75 for performance, 90 for accessibility and 90 for SEO. Download the Lighthouse artifact from the CI run within seven days.
 

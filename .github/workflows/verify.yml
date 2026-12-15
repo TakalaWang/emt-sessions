@@ -1,0 +1,27 @@
+name: Verify production
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.workflow_run.conclusion == 'success' && contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - env:
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in {1..25}; do
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+            if [[ "$latest" != "$SHA" ]]; then exit 0; fi
+            if [[ $(curl -fs --max-time 10 https://emt.takalawang.dev/api/revision) == "$SHA" ]] &&
+              curl -fsS --max-time 10 -o /dev/null https://emt.takalawang.dev/; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::Production has not activated $SHA. Check logs/delivery.log."
+          exit 1

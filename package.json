@@ -1,6 +1,6 @@
 {
   "name": "emt-sessions",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "全台 EMT（救護技術員）初訓、複訓場次查詢與證照到期提醒",
   "license": "MIT",

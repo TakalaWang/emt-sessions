@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.1](https://github.com/TakalaWang/emt-sessions/compare/v1.2.0...v1.2.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **runtime:** require security-patched Node.js LTS versions ([#13](https://github.com/TakalaWang/emt-sessions/issues/13)) ([9fa42a0](https://github.com/TakalaWang/emt-sessions/commit/9fa42a01cefdef9d73a5d33aa74198cbf06b9722))
+
 ## [1.2.0](https://github.com/TakalaWang/emt-sessions/compare/v1.1.0...v1.2.0) (2026-12-15)
 
 

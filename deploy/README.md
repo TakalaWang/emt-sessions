@@ -1,6 +1,6 @@
 # 部署到正式機（macOS）
 
-正式機是一台可以 ssh 登入的 macOS 主機（時區須為 Asia/Taipei）。專案放在 `~/code/emt-sessions`，Node 用 nvm 的預設版本（24.24.0 以上的 24.x 或 26.15.0 以上的 26.x），網站聽 `127.0.0.1:3210`，對外經 Cloudflare Tunnel 到正式網址（本站是 `https://emt.takalawang.dev`）。
+正式機是一台可以 ssh 登入的 macOS 主機（時區須為 Asia/Taipei）。專案放在 `~/code/emt-sessions`，Node 用 nvm 的預設版本（24.24.0 以上的 24.x 或 26.15.1 以上的 26.x），網站聽 `127.0.0.1:3210`，對外經 Cloudflare Tunnel 到正式網址（本站是 `https://emt.takalawang.dev`）。
 
 在開發機的 `.env` 寫上 `DEPLOY_HOST=<ssh 主機名稱>`（或部署時用環境變數指定）。
 
@@ -30,7 +30,7 @@ deploy/deploy.sh
 
 ```bash
 cd ~/code/emt-sessions
-nvm use 24   # 需要 Node 24.24.0 以上的 24.x 或 26.15.0 以上的 26.x
+nvm use 24   # 需要 Node 24.24.0 以上的 24.x 或 26.15.1 以上的 26.x
 cp .env.example .env && chmod 600 .env   # 填入各項設定
 mkdir -p logs
 npm run seed           # 匯入 data/institutions.tsv

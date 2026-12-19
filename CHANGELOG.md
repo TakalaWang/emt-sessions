@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.2](https://github.com/TakalaWang/emt-sessions/compare/v1.2.1...v1.2.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* require Node 26.15.1 or later on the 26.x line ([#15](https://github.com/TakalaWang/emt-sessions/issues/15)) ([823ac25](https://github.com/TakalaWang/emt-sessions/commit/823ac25518c1612bbd4b4069f5b3c89be7162038))
+
 ## [1.2.1](https://github.com/TakalaWang/emt-sessions/compare/v1.2.0...v1.2.1) (2026-12-19)
 
 

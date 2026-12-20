@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.3](https://github.com/TakalaWang/emt-sessions/compare/v1.2.2...v1.2.3) (2026-12-20)
+
+
+### Bug Fixes
+
+* **deps:** update compatible updates ([#17](https://github.com/TakalaWang/emt-sessions/issues/17)) ([3e3416a](https://github.com/TakalaWang/emt-sessions/commit/3e3416a046e1d7c26d7bde43efdda1d9bbf4d24f))
+
 ## [1.2.2](https://github.com/TakalaWang/emt-sessions/compare/v1.2.1...v1.2.2) (2026-12-19)
 
 

@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.4](https://github.com/TakalaWang/emt-sessions/compare/v1.2.3...v1.2.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* link sign-up to official pages and show multi-day date ranges ([#20](https://github.com/TakalaWang/emt-sessions/issues/20)) ([cd7639d](https://github.com/TakalaWang/emt-sessions/commit/cd7639dfe4bb669070c088867e5525d18654b1d3))
+
 ## [1.2.3](https://github.com/TakalaWang/emt-sessions/compare/v1.2.2...v1.2.3) (2026-12-20)
 
 

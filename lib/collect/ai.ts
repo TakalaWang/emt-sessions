@@ -34,6 +34,18 @@ const EMT_TEXT = /救護技術員|緊急救護技術|EMT/i
 // 不能自動讀的地方：衛福部系統（不收集）、要登入的社群與表單、會回 403 的 BeClass 活動頁
 const SKIP_HOST = /(^|\.)(ems\.mohw\.gov\.tw|facebook\.com|instagram\.com|line\.me|forms\.gle|docs\.google\.com|drive\.google\.com)$/
 const SKIP_PATH = /beclass\.com\/rid=/
+// 短網址看不出會轉去哪，實際多半是雲端硬碟上的簡章檔（常常沒開權限）或表單
+const SHORTENER = /(^|\.)(reurl\.cc|bit\.ly|tinyurl\.com|pse\.is|ppt\.cc|goo\.gl|is\.gd|lihi\d*\.(cc|com))$/
+
+// 能不能當「前往報名」的連結：不能的一律改連來源頁（機構官網）
+export function linkable(url: string): boolean {
+  try {
+    const host = new URL(url).hostname
+    return !SKIP_HOST.test(host) && !SHORTENER.test(host)
+  } catch {
+    return false
+  }
+}
 
 // 列表頁上文字提到 EMT 的連結，依出現順序取前 max 個；給只在內頁寫日期的公告列表用
 export function emtLinks(html: string, base: string, max = 5): string[] {
@@ -240,8 +252,8 @@ export function toRawSessions(items: AiItem[], sourceText: string | null, source
     // 日期出處在原文找不到，可能是 AI 編的，不上架
     const flag = haystack !== null && (!snippet || !haystack.includes(snippet)) ? 'AI 出處片段在原文中找不到' : null
     return {
-      // AI 給的連結必須真的出現在原文裡，不然用來源頁，避免上架編造的網址；PDF 無從比對，一律用 PDF 本身的網址
-      url: sourceText !== null && it.url && /^https?:\/\//.test(it.url) && sourceText.includes(it.url) ? it.url : sourceUrl,
+      // AI 給的連結必須真的出現在原文裡，而且不是雲端硬碟、表單或短網址，不然用來源頁；PDF 無從比對，一律用 PDF 本身的網址
+      url: sourceText !== null && it.url && /^https?:\/\//.test(it.url) && sourceText.includes(it.url) && linkable(it.url) ? it.url : sourceUrl,
       title: it.title,
       level: it.level,
       category: it.category,

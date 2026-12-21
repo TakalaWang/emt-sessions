@@ -9,6 +9,8 @@ import type { SessionRow } from '@/lib/queries'
 const WEEKDAY = '日一二三四五六'
 // 'YYYY-MM-DD' 是台灣日期，用 UTC 解析避免時區位移
 const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T00:00:00Z`).getUTCDay()]
+// 1/9（六）
+const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}（${weekday(iso)}）`
 
 function groupByMonth(rows: SessionRow[]) {
   const groups = new Map<string, SessionRow[]>()
@@ -61,7 +63,7 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
               return (
                 <ViewTransition key={r.id} name={`s-${r.id}`} enter="vt-in" exit="vt-out">
                   <li className="grid grid-cols-[2.75rem_1fr_auto] gap-x-3 px-4 py-3.5 sm:grid-cols-[3rem_1fr_auto] sm:items-center sm:gap-x-4 sm:px-5">
-                    <div className="text-center leading-none" aria-label={`${r.start_date} 星期${weekday(r.start_date)}`}>
+                    <div className="text-center leading-none" aria-label={`${r.start_date} 星期${weekday(r.start_date)}${multi ? ` 至 ${r.end_date}` : ''}`}>
                       <div className="text-2xl font-semibold tabular-nums">{Number(r.start_date.slice(8))}</div>
                       <div className="mt-1 text-xs text-muted-foreground">週{weekday(r.start_date)}</div>
                     </div>
@@ -87,8 +89,9 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                         )}
                       </div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                        {/* 多日課程：上課期間放最前面、用正文顏色，免得只看到左邊的第一天 */}
+                        {multi && <span className="font-medium text-foreground">{shortDate(r.start_date)} – {shortDate(r.end_date!)}</span>}
                         {!inInstitution && <Link href={`/institutions/${r.institution_id}`}>{r.institution_name}</Link>}
-                        {multi && <span>至 {r.end_date}</span>}
                         {r.hours != null && (
                           <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{r.hours} 小時</span>
                         )}

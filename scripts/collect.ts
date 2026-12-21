@@ -3,7 +3,7 @@ import { decodeHtml, politeFetch, politeFetchRaw } from '../lib/collect/fetch.ts
 import { storeRun } from '../lib/collect/store.ts'
 import { collect as angelWings } from '../lib/collect/angel-wings.ts'
 import { collect as redCross } from '../lib/collect/redcross.ts'
-import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
+import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, linkable, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
 import { readFeePages, refreshFees } from '../lib/collect/fees.ts'
 import { plusOneYear, todayTaipei } from '../lib/dates.ts'
 import { alertAdmin, sendMail, siteUrl } from '../lib/mail.ts'
@@ -36,6 +36,12 @@ const mark = db.prepare(`
   WHERE id = ?5`)
 const touch = db.prepare(`UPDATE sessions SET last_confirmed_at = ?, missing_count = 0 WHERE source_id = ? AND status != 'removed'`)
 const listed = db.prepare(`SELECT count(*) n FROM sessions WHERE source_id = ? AND start_date >= ? AND status = 'published'`)
+
+// 來源內容沒變就不會重抽，所以既有場次的連結要在這裡補：不能當報名連結的（規則後來才擋的）改連來源頁
+const relink = db.prepare(`UPDATE sessions SET url = (SELECT url FROM sources WHERE id = sessions.source_id) WHERE id = ?`)
+for (const s of db.prepare(`SELECT id, url FROM sessions WHERE status != 'removed'`).all() as { id: number; url: string }[]) {
+  if (!linkable(s.url)) relink.run(s.id)
+}
 
 async function runParser(src: Source, now: string) {
   const host = new URL(src.url).hostname.replace(/^www\./, '')

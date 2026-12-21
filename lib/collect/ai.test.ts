@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { emtLinks, htmlToText, inlineLinks, toRawSessions } from './ai.ts'
+import { emtLinks, htmlToText, inlineLinks, linkable, toRawSessions } from './ai.ts'
 import { decodeHtml } from './fetch.ts'
 
 test('htmlToText 保留文字與絕對網址', () => {
@@ -34,6 +34,14 @@ test('toRawSessions 出處檢查', () => {
   // AI 給的連結不在原文裡就用來源頁
   assert.equal(toRawSessions([{ ...item, url: 'https://evil.example/pay' }], text, 'https://ex.org/')[0].url, 'https://ex.org/')
   assert.equal(toRawSessions([{ ...item, url: 'https://ex.org/c?id=1' }], text + ' [https://ex.org/c?id=1]', 'x')[0].url, 'https://ex.org/c?id=1')
+  // 原文裡的簡章短網址（轉到雲端硬碟）不能當報名連結，用來源頁
+  assert.equal(toRawSessions([{ ...item, url: 'https://reurl.cc/m79bEM' }], text + ' 報名簡章:https://reurl.cc/m79bEM', 'https://ex.org/')[0].url, 'https://ex.org/')
+})
+
+test('linkable 擋掉雲端硬碟、表單、社群與短網址', () => {
+  for (const u of ['https://drive.google.com/file/d/x/view', 'https://docs.google.com/forms/d/x', 'https://forms.gle/x', 'https://reurl.cc/x', 'https://bit.ly/x', 'https://www.facebook.com/x', '不是網址'])
+    assert.equal(linkable(u), false, u)
+  for (const u of ['https://www.beclass.com/rid=abc', 'https://ex.org/files/emt.pdf']) assert.equal(linkable(u), true, u)
 })
 
 test('emtLinks 只取提到 EMT 的連結，跳過不能讀的網站', () => {

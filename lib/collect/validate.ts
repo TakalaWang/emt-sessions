@@ -14,5 +14,7 @@ export function validate(s: RawSession, today: string): string | null {
   if (s.end_date && s.end_date < s.start_date) return '結束日期早於開始日期'
   // ponytail: 上限取高級訓練 1296 小時再留緩衝
   if (s.hours !== null && (s.hours <= 0 || s.hours > 1500)) return '時數不合理'
+  // 初級複訓三年只需要 24 小時；超過 40 小時多半是把初訓整班誤列成複訓
+  if (s.level === 'EMT-1' && s.category === 'continuing' && s.hours !== null && s.hours > 40) return '複訓時數不合理'
   return null
 }

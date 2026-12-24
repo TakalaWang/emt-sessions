@@ -10,7 +10,11 @@ const ok: RawSession = {
   location: null, hours: 8, fee: null, quota: null, deadline: null,
 }
 
-test('通過', () => assert.equal(validate(ok, today), null))
+test('通過', () => {
+  assert.equal(validate(ok, today), null)
+  assert.equal(validate({ ...ok, category: 'training', hours: 56 }, today), null)
+  assert.equal(validate({ ...ok, level: 'EMT-2', hours: 72 }, today), null)
+})
 
 test('不通過的情況', () => {
   const cases: [Partial<RawSession>, string][] = [
@@ -22,6 +26,7 @@ test('不通過的情況', () => {
     [{ end_date: '2026-12-12' }, '結束日期早於開始日期'],
     [{ hours: 0 }, '時數不合理'],
     [{ hours: 2000 }, '時數不合理'],
+    [{ hours: 56 }, '複訓時數不合理'],
   ]
   for (const [patch, reason] of cases) assert.equal(validate({ ...ok, ...patch }, today), reason, JSON.stringify(patch))
 })

@@ -35,6 +35,7 @@ export function parseList(html: string): RawSession[] {
     const title = rawTitle.trim()
     const level = LEVELS[title.match(/(初級|中級|高級)救護技術員/)?.[1] ?? '']
     if (!level) continue // BLS 等非 EMT 課程
+    if (title.includes('專班')) continue // 幫學校或單位開的團體專班，不對外招生
     const rawCounty = title.match(/【(.+?)】/)?.[1] ?? ''
     const category: Category = /繼續教育|複訓/.test(title) ? 'continuing' : 'training'
     const dates = classDates(brief)

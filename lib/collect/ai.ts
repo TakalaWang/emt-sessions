@@ -124,6 +124,8 @@ const PROMPT = (today: string) => `你從臺灣救護訓練機構的公告中擷
 - 日期一律轉成西元 YYYY-MM-DD（民國年加 1911）。多日課程的 end_date 是最後一天；只有一天就與 start_date 相同。
 - 原文列出好幾個可以擇一報名的日期或梯次時（例如複訓寫「可選擇上課梯次」再列三天、費用以每天計、標題寫 01/03.30.31），每個日期各列一筆，end_date 與 start_date 相同，hours 填一天的時數。只有同一班學員要全部上完的多日課程，才用 start_date 到 end_date 表示。
 - class_dates：同一班實際上課的每一天，由早到晚。原文逐日寫出（例如 1/9、10、16、17、23、24）或寫起訖日而且看得出每天都上課（例如 1/25 至 1/27 共三天）時都要列出；只有一天的課就填那一天。看不出是哪幾天就回傳空陣列，不要推測。
+- 初訓班註明其中幾天也開放複訓（繼續教育）報名時：初訓整班列一筆；複訓依可以報名的每一天各列一筆單日場次，hours 填一天的時數，不要沿用初訓的起訖日與總時數。
+- 同一個場次只列一筆，不要因為機構所在地和上課地點不同就各列一筆。
 - county 填開課地點所在縣市；原文沒寫地點時填機構所在縣市。
 - url 填該場次的詳細頁或報名頁連結（原文中以 [網址] 標示），沒有就填 null。
 - 原文沒寫的欄位填 null，不要推測。費用填新臺幣整數。
@@ -273,7 +275,7 @@ export function toRawSessions(items: AiItem[], sourceText: string | null, source
       class_dates: dates,
       county: normalizeCounty(it.county ?? '') ?? it.county ?? '',
       location: it.location,
-      hours: it.hours,
+      hours: it.hours != null && it.hours > 0 ? it.hours : null, // AI 偶爾把沒寫的時數填成 0
       fee: it.fee,
       quota: it.quota,
       deadline: it.deadline,

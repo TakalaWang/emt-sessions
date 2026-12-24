@@ -71,6 +71,16 @@ test('同一場被改判初訓／複訓時沿用原本那筆，不會先多一�
   assert.equal((db.prepare("SELECT count(*) n FROM sessions WHERE status = 'published'").get() as { n: number }).n, 2)
 })
 
+test('同一場被改判到另一個縣市時，舊縣市那筆下架；同一次兩個縣市都有就都保留', () => {
+  const { db, run } = setup()
+  const live = () => (db.prepare("SELECT county FROM sessions WHERE status = 'published' ORDER BY county").all() as { county: string }[]).map((r) => r.county)
+  run([s('2026-12-13', { county: '臺北市' })])
+  run([s('2026-12-13', { county: '宜蘭縣' })])
+  assert.deepEqual(live(), ['宜蘭縣'])
+  run([s('2026-12-13', { county: '宜蘭縣' }), s('2026-12-13', { county: '臺北市' })])
+  assert.deepEqual(live(), ['宜蘭縣', '臺北市'])
+})
+
 test('同機構的兩個來源各有一種類別的同日場次，兩筆都保留', () => {
   const { db } = setup()
   db.exec(`INSERT INTO sources (id, institution_id, url) VALUES (2, 1, 'https://example.org/2')`)

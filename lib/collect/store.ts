@@ -35,6 +35,11 @@ export function storeRun(
   const relabel = db.prepare(`
     UPDATE OR IGNORE sessions SET category = ?
     WHERE institution_id = ? AND source_id = ? AND level = ? AND category != ? AND start_date = ? AND county = ? AND status != 'removed'`)
+  // AI 偶爾把同一場改判到另一個縣市（機構所在地／上課地點）：縣市在去重鍵裡，會多出一筆，
+  // 而來源內容沒變時舊的那筆又不會被下架。同一個報名連結、同一天、這次只出現在一個縣市時，把其他縣市的舊筆下架
+  const dropOtherCounty = db.prepare(`
+    UPDATE sessions SET status = 'removed'
+    WHERE institution_id = ? AND source_id = ? AND level = ? AND category = ? AND start_date = ? AND url = ? AND county != ? AND status != 'removed'`)
   const active = db.prepare(
     `SELECT id FROM sessions WHERE source_id = ? AND start_date >= ? AND status != 'removed'`,
   )
@@ -48,6 +53,9 @@ export function storeRun(
     const seen = new Map<number, string | null>()
     const key = (s: RawSession, category = s.category) => [s.level, category, s.start_date, s.county].join('|')
     const keys = new Set(items.map((s) => key(s)))
+    const counties = new Map<string, Set<string>>()
+    const sameDay = (s: RawSession) => [s.level, s.category, s.start_date, s.url].join('|')
+    for (const s of items) counties.set(sameDay(s), (counties.get(sameDay(s)) ?? new Set()).add(s.county))
     for (const s of items) {
       if (s.start_date < today) continue // 已開課的場次不收
       const other = s.category === 'training' ? 'continuing' : 'training'
@@ -64,6 +72,7 @@ export function storeRun(
         s.full || (s.enrolled != null && s.quota != null && s.enrolled >= s.quota) ? 1 : 0, method,
         status, reason, s.evidence ?? null, reviewed, now, now, s.class_dates?.join(',') ?? null,
       ) as { id: number }
+      if (counties.get(sameDay(s))!.size === 1) dropOtherCounty.run(institutionId, sourceId, s.level, s.category, s.start_date, s.url, s.county)
       if (seen.has(id) && seen.get(id) !== s.module) console.warn(`同一天兩個模組互相覆蓋：${s.start_date} ${s.county} ${s.module}`)
       seen.set(id, s.module)
     }

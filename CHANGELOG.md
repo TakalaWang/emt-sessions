@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.3.0](https://github.com/TakalaWang/emt-sessions/compare/v1.2.5...v1.3.0) (2026-12-24)
+
+
+### Features
+
+* show class dates, class type and location for each session ([#24](https://github.com/TakalaWang/emt-sessions/issues/24)) ([e8b415b](https://github.com/TakalaWang/emt-sessions/commit/e8b415b2775ed40336fb80330546ce744d91162e))
+
 ## [1.2.5](https://github.com/TakalaWang/emt-sessions/compare/v1.2.4...v1.2.5) (2026-12-24)
 
 

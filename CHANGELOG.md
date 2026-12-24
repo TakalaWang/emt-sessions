@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.3.1](https://github.com/TakalaWang/emt-sessions/compare/v1.3.0...v1.3.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* correct several classes of wrong session data ([#26](https://github.com/TakalaWang/emt-sessions/issues/26)) ([cdb4d78](https://github.com/TakalaWang/emt-sessions/commit/cdb4d78767627c093b012df0d0711b2f0cbabb15))
+
 ## [1.3.0](https://github.com/TakalaWang/emt-sessions/compare/v1.2.5...v1.3.0) (2026-12-24)
 
 

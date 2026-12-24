@@ -57,6 +57,8 @@ test('emtLinks 只取提到 EMT 的連結，跳過不能讀的網站', () => {
   const html = `<a href="/news/1">115年<b>初級救護技術員</b>複訓公告</a>
     <a href="/news/2">BLS 課程</a>
     <a href="https://www.facebook.com/x">EMT 報名</a>
+    <a href="/files/115-1EMT-1%E8%A4%87%E8%A8%93%E6%AD%A3%E5%8F%96%E5%90%8D%E5%96%AE%E5%85%AC%E5%91%8A.pdf">EMT-1 複訓公告</a>
+    <a href="/news/9">EMT-1 複訓錄取名單</a>
     <a href="https://www.beclass.com/rid=abc">EMT-1 報名</a>
     <a href="https://ems.mohw.gov.tw/x">救護技術員名冊</a>
     <a href="/files/emt.pdf">EMT-1 簡章.pdf</a>

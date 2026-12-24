@@ -54,6 +54,8 @@ export function emtLinks(html: string, base: string, max = 5): string[] {
   for (const [, href, inner] of html.matchAll(/<a\s[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
     const text = inner.replace(/<[^>]+>/g, '')
     if (!EMT_TEXT.test(text)) continue
+    // 正取、備取、錄取名單不是課程公告：報名已經結束，名單檔也不能當報名連結
+    if (/名單/.test(text + decodeURIComponent(href.replace(/%(?![0-9a-f]{2})/gi, '%25')))) continue
     let url: URL
     try {
       url = new URL(href.replaceAll('&amp;', '&'), base)

@@ -120,6 +120,7 @@ const PROMPT = (today: string) => `你從臺灣救護訓練機構的公告中擷
 - 只收救護技術員課程：初級 EMT-1、中級 EMT-2、高級 EMT-P（又稱 EMTP）。BLS、ACLS、CPR、急救員等其他課程一律不收。
 - category：初訓、訓練課程為 training；複訓、繼續教育為 continuing。
 - 日期一律轉成西元 YYYY-MM-DD（民國年加 1911）。多日課程的 end_date 是最後一天；只有一天就與 start_date 相同。
+- 原文列出好幾個可以擇一報名的日期或梯次時（例如複訓寫「可選擇上課梯次」再列三天、費用以每天計、標題寫 01/03.30.31），每個日期各列一筆，end_date 與 start_date 相同，hours 填一天的時數。只有同一班學員要全部上完的多日課程，才用 start_date 到 end_date 表示。
 - county 填開課地點所在縣市；原文沒寫地點時填機構所在縣市。
 - url 填該場次的詳細頁或報名頁連結（原文中以 [網址] 標示），沒有就填 null。
 - 原文沒寫的欄位填 null，不要推測。費用填新臺幣整數。
@@ -128,6 +129,9 @@ const PROMPT = (today: string) => `你從臺灣救護訓練機構的公告中擷
 - start_time：原文寫出第一天上課開始時間時填 HH:MM（24 小時制，例如 09:00），沒寫填 null。
 - start_date_evidence 從原文逐字照抄寫出開始日期的那一段，不要改寫。
 - 沒有符合的課程就回傳空陣列。`
+
+// 規則改了，舊規則抽出來的場次就要重抽：收集時把這個指紋跟頁面內容算在一起
+export const PROMPT_FINGERPRINT = fingerprint(PROMPT(''))
 
 type AiItem = {
   title: string; level: Level; category: Category; module: string | null; start_date: string; end_date: string | null

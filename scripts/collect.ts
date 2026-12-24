@@ -3,7 +3,7 @@ import { decodeHtml, politeFetch, politeFetchRaw } from '../lib/collect/fetch.ts
 import { storeRun } from '../lib/collect/store.ts'
 import { collect as angelWings } from '../lib/collect/angel-wings.ts'
 import { collect as redCross } from '../lib/collect/redcross.ts'
-import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, linkable, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
+import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, linkable, PROMPT_FINGERPRINT, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
 import { readFeePages, refreshFees } from '../lib/collect/fees.ts'
 import { plusOneYear, todayTaipei } from '../lib/dates.ts'
 import { alertAdmin, sendMail, siteUrl } from '../lib/mail.ts'
@@ -72,7 +72,7 @@ async function runAi(src: Source, now: string): Promise<[string, string]> {
     }
   }
   const text = pages.length ? pages.join('\n\n') : null
-  const fp = fingerprint([text ?? '', ...pdfs.map((p) => fingerprint(p.body))].join('|'))
+  const fp = fingerprint([PROMPT_FINGERPRINT, text ?? '', ...pdfs.map((p) => fingerprint(p.body))].join('|'))
   if (fp === src.fingerprint && src.last_result !== 'failed') {
     touch.run(now, src.id)
     return ['unchanged', '內容沒有變動']

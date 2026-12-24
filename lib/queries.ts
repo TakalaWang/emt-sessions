@@ -97,7 +97,7 @@ type SessionFilter = {
   from?: string
   to?: string
   days?: string // 'one' | 'multi'
-  when?: string // 'weekend' | 'weekday' | 'intensive'
+  when?: string // 'weekend' | 'weekday'
   institutionId?: number
 }
 
@@ -125,7 +125,6 @@ export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), tod
   // 班別是從上課日算出來的，不在資料表裡，所以查完再篩
   return rows.filter((r) => {
     const s = schedule(r)
-    // 假日／平日看上課日落在哪；集中班看是不是連續上完
-    return (!f.days || (f.days === 'multi') === s.multi) && (!f.when || (f.when === 'intensive' ? s.when : s.dayType) === f.when)
+    return (!f.days || (f.days === 'multi') === s.multi) && (!f.when || s.dayType === f.when)
   })
 }

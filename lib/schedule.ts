@@ -3,7 +3,7 @@ export type When = 'weekend' | 'intensive' | 'weekday'
 // 初訓的班別名稱
 export const WHEN_LABEL: Record<When, string> = { weekend: '假日班', intensive: '集中班', weekday: '平日班' }
 // 篩選用：複訓沒有班別之分，只看開在平日還是假日
-export const WHEN_FILTER_LABEL: Record<When, string> = { weekend: '假日', weekday: '平日', intensive: '集中班' }
+export const WHEN_FILTER_LABEL = { weekend: '假日', weekday: '平日' } as const
 export type Days = 'one' | 'multi'
 export const DAYS_LABEL: Record<Days, string> = { one: '一日班', multi: '多日班' }
 

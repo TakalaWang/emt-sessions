@@ -44,7 +44,6 @@ test('searchSessions 篩選與 listInstitutions 級別', () => {
   assert.deepEqual(dates({ from: '2027-04-01', days: 'multi' }), ['2027-04-10', '2027-04-12'])
   assert.deepEqual(dates({ from: '2027-04-01', days: 'one' }), ['2027-04-15'])
   assert.deepEqual(dates({ from: '2027-04-01', when: 'weekend' }), ['2027-04-10'])
-  assert.deepEqual(dates({ from: '2027-04-01', when: 'intensive' }), ['2027-04-12'])
   assert.deepEqual(dates({ from: '2027-04-01', when: 'weekday' }), ['2027-04-12', '2027-04-15']) // 連續三個平日也算平日
   storeRun(db, 1, 3, 'parser', [{ ...s('2027-02-01', '高雄市', 'EMT-1'), enrolled: 20, quota: 20 }], today, 'now') // 4 月那三場沒再出現
   storeRun(db, 1, 3, 'parser', [{ ...s('2027-02-01', '高雄市', 'EMT-1'), enrolled: 20, quota: 20 }], today, 'now') // 連續兩次沒出現就下架

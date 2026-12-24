@@ -4,6 +4,7 @@ import { Banknote, CalendarDays, Clock, ExternalLink, Flag, MapPin, MapPinned, S
 import { LinkButton } from '@/components/link-button'
 import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
+import { LoadMore } from '@/components/load-more'
 import type { SessionRow } from '@/lib/queries'
 import { WHEN_FILTER_LABEL, WHEN_LABEL, runs, schedule } from '@/lib/schedule'
 
@@ -38,7 +39,8 @@ function Seats({ r }: { r: SessionRow }) {
 }
 
 // inInstitution：在機構頁裡，不再重複顯示（連回自己的）機構名稱
-export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inInstitution?: boolean }) {
+// limit／moreHref：只先顯示前 limit 場，捲到底自動前往 moreHref 載入更多
+export function SessionList({ rows, inInstitution, limit = rows.length, moreHref }: { rows: SessionRow[]; inInstitution?: boolean; limit?: number; moreHref?: string }) {
   if (rows.length === 0) {
     return (
       <div data-results>
@@ -53,13 +55,15 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
       </div>
     )
   }
+  // 月份標題的場數算整個月的，不是目前載入的
+  const totals = new Map(groupByMonth(rows).map(([month, items]) => [month, items.length]))
   return (
     <div data-results className="space-y-6">
-      {groupByMonth(rows).map(([month, items]) => (
+      {groupByMonth(rows.slice(0, limit)).map(([month, items]) => (
         <section key={month} aria-labelledby={`m-${month}`}>
           {/* 月份標題：往下捲時固定在上方（電腦版頁首也是固定的，所以往下讓開） */}
           <h2 id={`m-${month}`} className="sticky top-0 z-[5] -mx-1 mb-2 bg-background/90 px-1 py-2 text-sm font-medium text-muted-foreground backdrop-blur sm:top-[calc(3.75rem+1px)]">
-            {Number(month.slice(0, 4))} 年 {Number(month.slice(5))} 月 · {items.length} 場
+            {Number(month.slice(0, 4))} 年 {Number(month.slice(5))} 月 · {totals.get(month)} 場
           </h2>
           <ul className="panel divide-y overflow-hidden">
             {items.map((r) => {
@@ -89,12 +93,13 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                           {`${r.level} ${r.category === 'training' ? '初訓' : '複訓'}`}
                           {r.module && <span className="text-muted-foreground">（{r.module}）</span>}
                         </span>
-                        <span className={TAG}>{days === 1 ? '一日班' : days ? `${days} 日班` : '多日班'}</span>
-                        {whenTag && <span className={TAG}>{whenTag}</span>}
-                        <span className={TAG}>
+                        {/* 縣市是最常用來挑場次的，放最前面並用強調色；班別維持灰色 */}
+                        <span className={`${TAG} bg-accent! text-accent-foreground!`}>
                           <MapPin aria-hidden className="size-3" />
                           {r.county}
                         </span>
+                        <span className={TAG}>{days === 1 ? '一日班' : days ? `${days} 日班` : '多日班'}</span>
+                        {whenTag && <span className={TAG}>{whenTag}</span>}
                       </div>
                       {/* 第二行：上課日期、開始時間與時數。一日班的日期左邊已經有了，不再寫一次 */}
                       {(days !== 1 || timeText) && (
@@ -156,6 +161,7 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                       </LinkButton>
                       <Link href={`/report?session=${r.id}`} rel="nofollow" prefetch={false} aria-label="回報錯誤" className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1 text-xs text-muted-foreground! no-underline! hover:text-foreground! hover:underline!">
                         <Flag aria-hidden className="size-3" />
+                        <span className="sm:hidden">回報</span>
                         <span className="hidden sm:inline">回報錯誤</span>
                       </Link>
                     </div>
@@ -166,6 +172,7 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
           </ul>
         </section>
       ))}
+      {moreHref && limit < rows.length && <LoadMore key={limit} href={moreHref} />}
     </div>
   )
 }

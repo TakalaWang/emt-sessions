@@ -24,6 +24,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? 
 const known = (v: string | undefined, labels: object) => (v && Object.hasOwn(labels, v) ? v : undefined)
 // 跟場次列表用同一組字：初訓／複訓
 const COURSE_LABEL = { training: '初訓', continuing: '複訓' } as const
+const PAGE = 40
 const LABELS: Record<string, (v: string) => string> = {
   county: (v) => v,
   level: (v) => LEVEL_LABEL[v as keyof typeof LEVEL_LABEL] ?? v,
@@ -43,6 +44,8 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
     when: known(one(sp.when), WHEN_FILTER_LABEL), from: one(sp.from), to: one(sp.to), open: sp.open === '1' ? '1' : undefined,
   }
   const rows = searchSessions(f)
+  // 先顯示 PAGE 場，捲到底再加 PAGE 場（網址上的 n）
+  const limit = Math.max(PAGE, Math.min(Number(one(sp.n)) || PAGE, rows.length))
   const applied = Object.entries(f).filter((e): e is [string, string] => !!e[1])
   // 拿掉某個條件後的網址
   const without = (key: string) => {
@@ -120,7 +123,7 @@ export default async function Home({ searchParams }: PageProps<'/'>) {
       </FilterPanel>
       {/* 畫面不顯示，篩選後讓螢幕閱讀器報出結果數 */}
       <p role="status" className="sr-only">共 {rows.length} 場</p>
-      <SessionList rows={rows} />
+      <SessionList rows={rows} limit={limit} moreHref={`/?${new URLSearchParams([...applied, ['n', String(limit + PAGE)]])}`} />
       <CountyLinks />
     </main>
   )

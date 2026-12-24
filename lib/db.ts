@@ -119,6 +119,7 @@ const COLUMNS = [
   ['sessions', 'start_time', 'TEXT'],
   ['sessions', 'enrolled', 'INTEGER'],
   ['sessions', 'full', 'INTEGER NOT NULL DEFAULT 0'],
+  ['sessions', 'class_dates', 'TEXT'], // 實際上課的每一天，逗號分隔；來源沒逐日寫出就是 NULL
 ] as const
 
 export function openDb(path: string) {

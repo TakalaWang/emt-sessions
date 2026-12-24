@@ -3,6 +3,7 @@ import { getDb } from './db.ts'
 import { timeTaipei, todayTaipei } from './dates.ts'
 import { LEVEL_LABEL, type Category, type Level } from './types.ts'
 import { COUNTIES } from './counties.ts'
+import { schedule } from './schedule.ts'
 
 export type Institution = {
   id: number
@@ -74,6 +75,7 @@ export type SessionRow = {
   end_date: string | null
   county: string
   location: string | null
+  class_dates: string | null
   hours: number | null
   fee: number | null
   listed_fee: number | null
@@ -94,6 +96,8 @@ type SessionFilter = {
   category?: string
   from?: string
   to?: string
+  days?: string // 'one' | 'multi'
+  when?: string // 'weekend' | 'weekday' | 'intensive'
   institutionId?: number
 }
 
@@ -107,7 +111,7 @@ export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), tod
   if (f.category) { where.push('s.category = ?'); args.push(f.category) }
   if (f.institutionId) { where.push('s.institution_id = ?'); args.push(f.institutionId) }
   // ponytail: 上限 500 筆不分頁；全國一年的 EMT 場次超過這個數再加分頁
-  return db
+  const rows = db
     .prepare(
       `SELECT s.*, i.name AS institution_name, f.fee AS listed_fee, f.per_day AS fee_per_day, f.note AS fee_note,
          CAST(julianday(?) - julianday(substr(s.last_confirmed_at, 1, 10)) AS INTEGER) AS confirmed_days_ago
@@ -117,4 +121,11 @@ export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), tod
        WHERE ${where.join(' AND ')} ORDER BY s.start_date, s.county LIMIT 500`,
     )
     .all(today, today, ...args) as SessionRow[]
+  if (!f.days && !f.when) return rows
+  // 班別是從上課日算出來的，不在資料表裡，所以查完再篩
+  return rows.filter((r) => {
+    const s = schedule(r)
+    // 假日／平日看上課日落在哪；集中班看是不是連續上完
+    return (!f.days || (f.days === 'multi') === s.multi) && (!f.when || (f.when === 'intensive' ? s.when : s.dayType) === f.when)
+  })
 }

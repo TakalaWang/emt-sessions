@@ -101,6 +101,7 @@ const SCHEMA = {
           fee: nullable('integer'),
           quota: nullable('integer'),
           deadline: nullable('string'),
+          class_dates: { type: 'array', items: { type: 'string' }, description: '同一班實際上課的每一天 YYYY-MM-DD；看不出來就空陣列' },
           start_time: { ...nullable('string'), description: '第一天上課開始時間 HH:MM（24 小時制）' },
           enrolled: nullable('integer'),
           full: { type: 'boolean' },
@@ -108,7 +109,7 @@ const SCHEMA = {
           start_date_evidence: { type: 'string', description: '原文中寫出開始日期的那一段文字，逐字照抄' },
         },
         required: ['title', 'level', 'category', 'module', 'start_date', 'end_date', 'county', 'location', 'hours',
-          'fee', 'quota', 'deadline', 'start_time', 'enrolled', 'full', 'url', 'start_date_evidence'],
+          'fee', 'quota', 'deadline', 'class_dates', 'start_time', 'enrolled', 'full', 'url', 'start_date_evidence'],
       },
     },
   },
@@ -121,6 +122,7 @@ const PROMPT = (today: string) => `你從臺灣救護訓練機構的公告中擷
 - category：初訓、訓練課程為 training；複訓、繼續教育為 continuing。
 - 日期一律轉成西元 YYYY-MM-DD（民國年加 1911）。多日課程的 end_date 是最後一天；只有一天就與 start_date 相同。
 - 原文列出好幾個可以擇一報名的日期或梯次時（例如複訓寫「可選擇上課梯次」再列三天、費用以每天計、標題寫 01/03.30.31），每個日期各列一筆，end_date 與 start_date 相同，hours 填一天的時數。只有同一班學員要全部上完的多日課程，才用 start_date 到 end_date 表示。
+- class_dates：同一班實際上課的每一天，由早到晚。原文逐日寫出（例如 1/9、10、16、17、23、24）或寫起訖日而且看得出每天都上課（例如 1/25 至 1/27 共三天）時都要列出；只有一天的課就填那一天。看不出是哪幾天就回傳空陣列，不要推測。
 - county 填開課地點所在縣市；原文沒寫地點時填機構所在縣市。
 - url 填該場次的詳細頁或報名頁連結（原文中以 [網址] 標示），沒有就填 null。
 - 原文沒寫的欄位填 null，不要推測。費用填新臺幣整數。
@@ -136,7 +138,7 @@ export const PROMPT_FINGERPRINT = fingerprint(PROMPT(''))
 type AiItem = {
   title: string; level: Level; category: Category; module: string | null; start_date: string; end_date: string | null
   county: string; location: string | null; hours: number | null; fee: number | null; quota: number | null
-  deadline: string | null; start_time: string | null; enrolled: number | null; full: boolean; url: string | null
+  deadline: string | null; class_dates: string[]; start_time: string | null; enrolled: number | null; full: boolean; url: string | null
   start_date_evidence: string
 }
 
@@ -247,13 +249,17 @@ export const geminiFees: ExtractFees = async (input) => {
 }
 
 const squash = (s: string) => s.replace(/\s+/g, '')
+const DATE = /^\d{4}-\d{2}-\d{2}$/
 
-// sourceText 為 null 代表來源是 PDF，無法比對出處；直接上架（網站上有 AI 標示與「以官網為準」）
+// sourceText 為 null 代表來源是 PDF，無法比對出處；直接上架（網站上有「以官網為準」）
 export function toRawSessions(items: AiItem[], sourceText: string | null, sourceUrl: string): RawSession[] {
   const haystack = sourceText === null ? null : squash(sourceText)
   return items.map((it) => {
     const snippet = squash(it.start_date_evidence ?? '')
     // 日期出處在原文找不到，可能是 AI 編的，不上架
+    // 上課日要格式正確、第一天等於開始日才採用；採用時結束日以最後一個上課日為準
+    const sorted = [...new Set(it.class_dates ?? [])].sort()
+    const dates = sorted.length > 0 && sorted.every((d) => DATE.test(d)) && sorted[0] === it.start_date ? sorted : null
     const flag = haystack !== null && (!snippet || !haystack.includes(snippet)) ? 'AI 出處片段在原文中找不到' : null
     return {
       // AI 給的連結必須真的出現在原文裡，而且不是雲端硬碟、表單或短網址，不然用來源頁；PDF 無從比對，一律用 PDF 本身的網址
@@ -263,7 +269,8 @@ export function toRawSessions(items: AiItem[], sourceText: string | null, source
       category: it.category,
       module: it.module,
       start_date: it.start_date,
-      end_date: it.end_date,
+      end_date: dates?.at(-1) ?? it.end_date,
+      class_dates: dates,
       county: normalizeCounty(it.county ?? '') ?? it.county ?? '',
       location: it.location,
       hours: it.hours,

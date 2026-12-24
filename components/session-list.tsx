@@ -1,14 +1,18 @@
 import Link from 'next/link'
 import { ViewTransition } from 'react'
-import { Banknote, Clock, ExternalLink, Flag, MapPin, SearchX, Sparkles, Users } from 'lucide-react'
+import { Banknote, CalendarDays, Clock, ExternalLink, Flag, MapPin, MapPinned, SearchX, Users } from 'lucide-react'
 import { LinkButton } from '@/components/link-button'
 import { InfoTip } from '@/components/info-tip'
 import { EmptyState } from '@/components/empty-state'
 import type { SessionRow } from '@/lib/queries'
+import { WHEN_FILTER_LABEL, WHEN_LABEL, runs, schedule } from '@/lib/schedule'
 
 const WEEKDAY = '日一二三四五六'
 // 'YYYY-MM-DD' 是台灣日期，用 UTC 解析避免時區位移
 const weekday = (iso: string) => WEEKDAY[new Date(`${iso}T00:00:00Z`).getUTCDay()]
+const TAG = 'inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground'
+const META = 'flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground'
+const ITEM = 'inline-flex items-center gap-1'
 // 1/9（六）
 const shortDate = (iso: string) => `${Number(iso.slice(5, 7))}/${Number(iso.slice(8))}（${weekday(iso)}）`
 
@@ -59,7 +63,15 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
           </h2>
           <ul className="panel divide-y overflow-hidden">
             {items.map((r) => {
-              const multi = r.end_date && r.end_date !== r.start_date
+              const { dates, days, when, dayType, multi } = schedule(r)
+              // 假日班／集中班／平日班是初訓的班別；複訓只標開在平日還是假日
+              const whenTag = r.category === 'training' ? when && WHEN_LABEL[when] : dayType && WHEN_FILTER_LABEL[dayType]
+              // 上課日：逐日知道就列出每一段，只知道起訖日就顯示期間
+              const dateParts = dates
+                ? runs(dates).map(([a, b]) => (a === b ? shortDate(a) : `${shortDate(a)}–${shortDate(b)}`))
+                : [`${shortDate(r.start_date)}–${shortDate(r.end_date!)}`]
+              const hasFee = r.fee != null || r.listed_fee != null
+              const hasSeats = !!r.full || r.enrolled != null || r.quota != null
               return (
                 <ViewTransition key={r.id} name={`s-${r.id}`} enter="vt-in" exit="vt-out">
                   <li className="grid grid-cols-[2.75rem_1fr_auto] gap-x-3 px-4 py-3.5 sm:grid-cols-[3rem_1fr_auto] sm:items-center sm:gap-x-4 sm:px-5">
@@ -67,48 +79,59 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                       <div className="text-2xl font-semibold tabular-nums">{Number(r.start_date.slice(8))}</div>
                       <div className="mt-1 text-xs text-muted-foreground">週{weekday(r.start_date)}</div>
                     </div>
+                    {/* 每一行放的欄位固定，缺的欄位留空，其他欄位位置不變 */}
                     <div className="min-w-0 space-y-1.5">
+                      {/* 第一行：課程、班別、縣市 */}
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="font-medium">
                           {/* 用大家搜尋時打的字：EMT-1 初訓／複訓 */}
                           {`${r.level} ${r.category === 'training' ? '初訓' : '複訓'}`}
                           {r.module && <span className="text-muted-foreground">（{r.module}）</span>}
                         </span>
-                        <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">
+                        <span className={TAG}>{days === 1 ? '一日班' : days ? `${days} 日班` : '多日班'}</span>
+                        {whenTag && <span className={TAG}>{whenTag}</span>}
+                        <span className={TAG}>
                           <MapPin aria-hidden className="size-3" />
                           {r.county}
                         </span>
-                        {r.method === 'ai' && (
-                          <span className="inline-flex items-center gap-0.5">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-                              <Sparkles aria-hidden className="size-3" />
-                              AI
-                            </span>
-                            <InfoTip label="AI 整理的說明">由 AI 從官網公告整理，日期與名額請以官網為準。</InfoTip>
-                          </span>
-                        )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-                        {/* 多日課程：上課期間放最前面、用正文顏色，免得只看到左邊的第一天 */}
-                        {multi && <span className="font-medium text-foreground">{shortDate(r.start_date)} – {shortDate(r.end_date!)}</span>}
-                        {!inInstitution && <Link href={`/institutions/${r.institution_id}`}>{r.institution_name}</Link>}
-                        {r.hours != null && (
-                          <span className="inline-flex items-center gap-1"><Clock aria-hidden className="size-3.5" />{r.hours} 小時</span>
-                        )}
-                        {r.fee != null ? (
-                          <span className="inline-flex items-center gap-1"><Banknote aria-hidden className="size-3.5" />NT${r.fee.toLocaleString('zh-TW')}</span>
-                        ) : (
-                          r.listed_fee != null && (
-                            <span className="inline-flex items-center gap-0.5">
-                              <span className="inline-flex items-center gap-1"><Banknote aria-hidden className="size-3.5" />NT${r.listed_fee.toLocaleString('zh-TW')}{r.fee_per_day ? '／天' : ''}</span>
-                              <InfoTip label="費用說明">
-                                機構公告的{r.category === 'training' ? '初訓' : '複訓'}價格{r.fee_note ? `（${r.fee_note}）` : ''}，每月更新，實際以官網為準。
-                              </InfoTip>
-                            </span>
-                          )
-                        )}
-                        <Seats r={r} />
+                      {/* 第二行：上課日期與時數 */}
+                      <div className={META}>
+                        <span className="font-medium text-foreground">
+                          <CalendarDays aria-hidden className="mr-1 inline size-3.5 align-[-0.125em]" />
+                          {/* 換行只發生在兩段日期之間，不把一個日期拆成兩行 */}
+                          {dateParts.map((t, i) => (
+                            <span key={t} className="whitespace-nowrap">{t}{i < dateParts.length - 1 && '、'}</span>
+                          ))}
+                        </span>
+                        {r.start_time && <span>{r.start_time} 開始</span>}
+                        {r.hours != null && <span className={ITEM}><Clock aria-hidden className="size-3.5" />{r.hours} 小時</span>}
                       </div>
+                      {/* 第三行：機構與地點 */}
+                      {(!inInstitution || r.location) && (
+                        <div className={META}>
+                          {!inInstitution && <Link href={`/institutions/${r.institution_id}`}>{r.institution_name}</Link>}
+                          {r.location && <span className={ITEM}><MapPinned aria-hidden className="size-3.5 shrink-0" />{r.location}</span>}
+                        </div>
+                      )}
+                      {/* 第四行：費用與名額 */}
+                      {(hasFee || hasSeats) && (
+                        <div className={META}>
+                          {r.fee != null ? (
+                            <span className={ITEM}><Banknote aria-hidden className="size-3.5" />NT${r.fee.toLocaleString('zh-TW')}</span>
+                          ) : (
+                            r.listed_fee != null && (
+                              <span className="inline-flex items-center gap-0.5">
+                                <span className={ITEM}><Banknote aria-hidden className="size-3.5" />NT${r.listed_fee.toLocaleString('zh-TW')}{r.fee_per_day ? '／天' : ''}</span>
+                                <InfoTip label="費用說明">
+                                  機構公告的{r.category === 'training' ? '初訓' : '複訓'}價格{r.fee_note ? `（${r.fee_note}）` : ''}，每月更新，實際以官網為準。
+                                </InfoTip>
+                              </span>
+                            )
+                          )}
+                          <Seats r={r} />
+                        </div>
+                      )}
                       {/* 每天都會重新確認；超過 3 天沒確認到（來源暫時讀不到）才提示 */}
                       <div className="flex flex-wrap items-center gap-x-3 text-xs">
                         {r.confirmed_days_ago > 3 && (

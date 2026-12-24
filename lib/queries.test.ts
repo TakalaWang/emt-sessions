@@ -35,6 +35,20 @@ test('searchSessions 篩選與 listInstitutions 級別', () => {
   storeRun(db, 1, 3, 'parser', [{ ...s('2027-02-01', '高雄市', 'EMT-1'), enrolled: 20, quota: 20 }], today, 'now')
   assert.equal(searchSessions({ from: '2027-02-01' }, db, today, '09:00')[0].full, 1)
 
+  // 班別：天數與上課時間從上課日算（2027-04-10 是週六）
+  storeRun(db, 1, 3, 'parser', [
+    { ...s('2027-04-10', '高雄市', 'EMT-1'), end_date: '2027-04-18', class_dates: ['2027-04-10', '2027-04-11', '2027-04-17', '2027-04-18'] },
+    { ...s('2027-04-12', '高雄市', 'EMT-1'), end_date: '2027-04-14', class_dates: ['2027-04-12', '2027-04-13', '2027-04-14'] },
+    s('2027-04-15', '高雄市', 'EMT-1'),
+  ], today, 'now')
+  assert.deepEqual(dates({ from: '2027-04-01', days: 'multi' }), ['2027-04-10', '2027-04-12'])
+  assert.deepEqual(dates({ from: '2027-04-01', days: 'one' }), ['2027-04-15'])
+  assert.deepEqual(dates({ from: '2027-04-01', when: 'weekend' }), ['2027-04-10'])
+  assert.deepEqual(dates({ from: '2027-04-01', when: 'intensive' }), ['2027-04-12'])
+  assert.deepEqual(dates({ from: '2027-04-01', when: 'weekday' }), ['2027-04-12', '2027-04-15']) // 連續三個平日也算平日
+  storeRun(db, 1, 3, 'parser', [{ ...s('2027-02-01', '高雄市', 'EMT-1'), enrolled: 20, quota: 20 }], today, 'now') // 4 月那三場沒再出現
+  storeRun(db, 1, 3, 'parser', [{ ...s('2027-02-01', '高雄市', 'EMT-1'), enrolled: 20, quota: 20 }], today, 'now') // 連續兩次沒出現就下架
+
   assert.deepEqual(listInstitutions({ level: 'EMT-2' }, db, today).map((r) => r.name), ['A'])
   assert.equal(listInstitutions({}, db, today, '13:00').find((r) => r.name === 'A')?.upcoming, 3) // 12-13、01-05、02-01；今天 13:00 那場已開始
   // 縣市頁：只算已上架、還沒開始、縣市是正式名稱的場次（待審核的「火星」與管理員核准的「某大學專班」不算）

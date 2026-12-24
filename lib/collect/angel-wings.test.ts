@@ -27,6 +27,11 @@ test('parseList 只取 EMT 課程', () => {
   assert.deepEqual(rows[1].class_dates, ['2027-01-09', '2027-01-10', '2027-01-16', '2027-01-17', '2027-01-23', '2027-01-24'])
 })
 
+test('parseList 略過不對外招生的團體專班', () => {
+  const html = `<a href="detail.php?nid=1145" id="seo_link"><span class="atime">2027-02-15</span>【彰師大運動學系專班】初級救護技術員訓練課程(EMT-1初訓)</a></div><div class="brief"></div>`
+  assert.deepEqual(parseList(html), [])
+})
+
 test('endDate 跨月與解析失敗', () => {
   assert.equal(endDate('課程日期：115年12月27、28、3、4日', '2026-12-27'), '2027-01-04')
   assert.equal(endDate('詳見簡章', '2026-12-27'), '2026-12-27')

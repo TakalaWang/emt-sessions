@@ -7,7 +7,7 @@ export const WHEN_FILTER_LABEL = { weekend: '假日', weekday: '平日' } as con
 export type Days = 'one' | 'multi'
 export const DAYS_LABEL: Record<Days, string> = { one: '一日班', multi: '多日班' }
 
-type Dated = { start_date: string; end_date: string | null; class_dates: string | null }
+type Dated = { start_date: string; end_date: string | null; class_dates: string | null; category?: string }
 
 // 'YYYY-MM-DD' 是台灣日期，用 UTC 解析避免時區位移
 const dow = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay()
@@ -33,7 +33,8 @@ export function runs(dates: string[]): [string, string][] {
 // dates 為 null：多日課程但來源沒寫出每一天，只知道起訖日
 // when：初訓的班別；dayType：全在假日或全在平日（連續上完的集中班也可能全在平日）
 export function schedule(r: Dated): { dates: string[] | null; days: number | null; when: When | null; dayType: 'weekend' | 'weekday' | null; multi: boolean } {
-  const multi = !!r.end_date && r.end_date !== r.start_date
+  // 初訓至少 40 小時，不可能一天上完：只收到開始日就當成多日、其他不知道
+  const multi = (!!r.end_date && r.end_date !== r.start_date) || r.category === 'training'
   const dates = r.class_dates ? r.class_dates.split(',') : multi ? null : [r.start_date]
   if (!dates) return { dates, days: null, when: null, dayType: null, multi }
   // ponytail: 只把週六日當假日，國定假日與補班日不算；要算再接行事曆資料

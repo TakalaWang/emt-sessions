@@ -12,9 +12,9 @@ const ROW = /<tr[\s\S]*?<\/tr>/g
 const cells = (tr: string) =>
   tr.replace(/<[^>]+>/g, '|').split('|').map((s) => s.trim()).filter(Boolean)
 
-// 「臺中市紅十字會」「新高雄紅十字會」「大台南紅十字會」→ 縣市；總會、台灣省等認不出的交給檢查規則送審
+// 「臺中市紅十字會」「新高雄紅十字會」「大台南紅十字會」→ 縣市；總會（中華民國紅十字會）在新北市淡水的本會上課；台灣省等認不出的交給檢查規則送審
 function countyOf(branch: string) {
-  const name = branch.replace(/紅十字會$/, '').replace(/^新高雄$/, '高雄市').replace(/^大台南$/, '臺南市')
+  const name = branch.replace(/紅十字會$/, '').replace(/^新高雄$/, '高雄市').replace(/^大台南$/, '臺南市').replace(/^中華民國$/, '新北市')
   return normalizeCounty(name) ?? branch
 }
 

@@ -25,6 +25,11 @@ test('schedule 從上課日算天數與班別', () => {
   assert.deepEqual([three.when, three.dayType, week.length && s(week[0], week[6], week).dayType], ['intensive', 'weekday', null])
 })
 
+test('初訓只收到開始日時當成多日班，不標一日班', () => {
+  assert.deepEqual(schedule({ start_date: '2027-03-06', end_date: null, class_dates: null, category: 'training' }), { dates: null, days: null, when: null, dayType: null, multi: true })
+  assert.equal(schedule({ start_date: '2027-03-06', end_date: null, class_dates: null, category: 'continuing' }).days, 1)
+})
+
 test('不存在的日期不採用，也不會讓判斷丟例外', () => {
   assert.deepEqual(['2027-02-28', '2027-02-30', '2027-13-01', '1/3'].map(isDate), [true, false, false, false])
   assert.equal(s('2027-02-27', '2027-02-30', ['2027-02-27', '2027-02-30']).days, 2)

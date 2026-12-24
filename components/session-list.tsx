@@ -63,19 +63,19 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
           </h2>
           <ul className="panel divide-y overflow-hidden">
             {items.map((r) => {
-              const { dates, days, when, dayType, multi } = schedule(r)
+              const { dates, days, when, dayType } = schedule(r)
               // 假日班／集中班／平日班是初訓的班別；複訓只標開在平日還是假日
               const whenTag = r.category === 'training' ? when && WHEN_LABEL[when] : dayType && WHEN_FILTER_LABEL[dayType]
               // 上課日：逐日知道就列出每一段，只知道起訖日就顯示期間
               const dateParts = dates
                 ? runs(dates).map(([a, b]) => (a === b ? shortDate(a) : `${shortDate(a)}–${shortDate(b)}`))
-                : [`${shortDate(r.start_date)}–${shortDate(r.end_date!)}`]
+                : [r.end_date && r.end_date !== r.start_date ? `${shortDate(r.start_date)}–${shortDate(r.end_date)}` : `${shortDate(r.start_date)}起`]
               const hasFee = r.fee != null || r.listed_fee != null
               const hasSeats = !!r.full || r.enrolled != null || r.quota != null
               return (
                 <ViewTransition key={r.id} name={`s-${r.id}`} enter="vt-in" exit="vt-out">
                   <li className="grid grid-cols-[2.75rem_1fr_auto] gap-x-3 px-4 py-3.5 sm:grid-cols-[3rem_1fr_auto] sm:items-center sm:gap-x-4 sm:px-5">
-                    <div className="text-center leading-none" aria-label={`${r.start_date} 星期${weekday(r.start_date)}${multi ? ` 至 ${r.end_date}` : ''}`}>
+                    <div className="text-center leading-none" aria-label={`${r.start_date} 星期${weekday(r.start_date)}${r.end_date && r.end_date !== r.start_date ? ` 至 ${r.end_date}` : ''}`}>
                       <div className="text-2xl font-semibold tabular-nums">{Number(r.start_date.slice(8))}</div>
                       <div className="mt-1 text-xs text-muted-foreground">週{weekday(r.start_date)}</div>
                     </div>

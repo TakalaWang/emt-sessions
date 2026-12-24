@@ -27,6 +27,7 @@ test('parseList 取出每列場次、縣市與詳細頁', () => {
     location: null, hours: null, fee: null, quota: null, deadline: null, full: false,
   })
   assert.equal(rows[1].county, '高雄市')
+  assert.equal(parseList(`<tbody>${row('A08RC116001', '中華民國紅十字會', 'A08 初級救護技術員EMT1訓練', '2027-01-18')}</tbody>`, 'training')[0].county, '新北市')
   assert.equal(rows[1].full, true)
 })
 

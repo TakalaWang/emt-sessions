@@ -42,6 +42,7 @@ test('toRawSessions 出處檢查', () => {
   assert.equal(toRawSessions([{ ...item, class_dates: ['2027-01-10', '2027-01-11'] }], text, 'x')[0].class_dates, null)
   assert.equal(toRawSessions([{ ...item, class_dates: ['2027-01-09', '1/10'] }], text, 'x')[0].class_dates, null)
   assert.equal(toRawSessions([{ ...item, class_dates: ['2027-01-09', '2027-02-30'] }], text, 'x')[0].class_dates, null)
+  assert.equal(toRawSessions([{ ...item, hours: 0 }], text, 'x')[0].hours, null)
   // 原文裡的簡章短網址（轉到雲端硬碟）不能當報名連結，用來源頁
   assert.equal(toRawSessions([{ ...item, url: 'https://reurl.cc/m79bEM' }], text + ' 報名簡章:https://reurl.cc/m79bEM', 'https://ex.org/')[0].url, 'https://ex.org/')
 })

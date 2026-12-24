@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.4.0](https://github.com/TakalaWang/emt-sessions/compare/v1.3.1...v1.4.0) (2026-12-24)
+
+
+### Features
+
+* course switch for filters and denser session rows ([#28](https://github.com/TakalaWang/emt-sessions/issues/28)) ([468d66f](https://github.com/TakalaWang/emt-sessions/commit/468d66f6e55fe34d9aeddcef5f0ce3f089a8f398))
+
 ## [1.3.1](https://github.com/TakalaWang/emt-sessions/compare/v1.3.0...v1.3.1) (2026-12-24)
 
 

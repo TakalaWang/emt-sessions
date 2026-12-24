@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { runs, schedule } from './schedule.ts'
+import { isDate, runs, schedule } from './schedule.ts'
 
 const s = (start: string, end: string | null, dates: string[] | null = null) =>
   schedule({ start_date: start, end_date: end, class_dates: dates ? dates.join(',') : null })
@@ -23,6 +23,11 @@ test('schedule 從上課日算天數與班別', () => {
   // 連續三個平日：班別是集中班，但也算開在平日（複訓只看這個）
   const three = s('2027-01-11', '2027-01-13', ['2027-01-11', '2027-01-12', '2027-01-13'])
   assert.deepEqual([three.when, three.dayType, week.length && s(week[0], week[6], week).dayType], ['intensive', 'weekday', null])
+})
+
+test('不存在的日期不採用，也不會讓判斷丟例外', () => {
+  assert.deepEqual(['2027-02-28', '2027-02-30', '2027-13-01', '1/3'].map(isDate), [true, false, false, false])
+  assert.equal(s('2027-02-27', '2027-02-30', ['2027-02-27', '2027-02-30']).days, 2)
 })
 
 test('runs 把連續的日子併成一段，跨月也算連續', () => {

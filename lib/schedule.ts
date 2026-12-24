@@ -11,7 +11,13 @@ type Dated = { start_date: string; end_date: string | null; class_dates: string 
 
 // 'YYYY-MM-DD' 是台灣日期，用 UTC 解析避免時區位移
 const dow = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay()
-const nextDay = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)
+// 真的存在的日期（2027-02-30 這種格式對但不存在的不算）
+export function isDate(iso: string): boolean {
+  const t = Date.parse(`${iso}T00:00:00Z`)
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === iso
+}
+// 資料庫裡萬一有壞日期也不能丟例外，不然整頁都出不來
+const nextDay = (iso: string) => (isDate(iso) ? new Date(Date.parse(`${iso}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) : '')
 
 // 連續的日子併成一段：[[1/9, 1/10], [1/16, 1/17]]
 export function runs(dates: string[]): [string, string][] {

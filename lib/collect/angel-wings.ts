@@ -1,5 +1,6 @@
 import type { Category, Level, RawSession } from '../types.ts'
 import { normalizeCounty } from '../counties.ts'
+import { isDate } from '../schedule.ts'
 
 const BASE = 'https://angel-wings.tw/001_course/'
 const ITEM =
@@ -52,7 +53,7 @@ export function parseList(html: string): RawSession[] {
       quota: null,
       deadline: null,
       // 第一天對不上列表上的開始日就不採用
-      class_dates: dates[0] === start ? dates : null,
+      class_dates: dates[0] === start && dates.every(isDate) ? dates : null,
     })
   }
   return out

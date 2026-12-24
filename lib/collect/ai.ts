@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
 import type { Category, Level, RawSession } from '../types.ts'
 import { COUNTIES, normalizeCounty } from '../counties.ts'
+import { isDate } from '../schedule.ts'
 
 export const fingerprint = (data: string | Uint8Array) => createHash('sha256').update(data).digest('hex')
 
@@ -249,7 +250,6 @@ export const geminiFees: ExtractFees = async (input) => {
 }
 
 const squash = (s: string) => s.replace(/\s+/g, '')
-const DATE = /^\d{4}-\d{2}-\d{2}$/
 
 // sourceText 為 null 代表來源是 PDF，無法比對出處；直接上架（網站上有「以官網為準」）
 export function toRawSessions(items: AiItem[], sourceText: string | null, sourceUrl: string): RawSession[] {
@@ -259,7 +259,7 @@ export function toRawSessions(items: AiItem[], sourceText: string | null, source
     // 日期出處在原文找不到，可能是 AI 編的，不上架
     // 上課日要格式正確、第一天等於開始日才採用；採用時結束日以最後一個上課日為準
     const sorted = [...new Set(it.class_dates ?? [])].sort()
-    const dates = sorted.length > 0 && sorted.every((d) => DATE.test(d)) && sorted[0] === it.start_date ? sorted : null
+    const dates = sorted.length > 0 && sorted.every(isDate) && sorted[0] === it.start_date ? sorted : null
     const flag = haystack !== null && (!snippet || !haystack.includes(snippet)) ? 'AI 出處片段在原文中找不到' : null
     return {
       // AI 給的連結必須真的出現在原文裡，而且不是雲端硬碟、表單或短網址，不然用來源頁；PDF 無從比對，一律用 PDF 本身的網址

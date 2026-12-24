@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.2.5](https://github.com/TakalaWang/emt-sessions/compare/v1.2.4...v1.2.5) (2026-12-24)
+
+
+### Bug Fixes
+
+* list selectable dates as separate single-day sessions ([#22](https://github.com/TakalaWang/emt-sessions/issues/22)) ([c6fff31](https://github.com/TakalaWang/emt-sessions/commit/c6fff31ddff0b88620f2f3eeb071764170819023))
+
 ## [1.2.4](https://github.com/TakalaWang/emt-sessions/compare/v1.2.3...v1.2.4) (2026-12-21)
 
 

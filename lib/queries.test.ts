@@ -34,6 +34,7 @@ test('searchSessions 篩選與 listInstitutions 級別', () => {
   // 已報名達名額上限視為額滿
   storeRun(db, 1, 3, 'parser', [{ ...s('2027-02-01', '高雄市', 'EMT-1'), enrolled: 20, quota: 20 }], today, 'now')
   assert.equal(searchSessions({ from: '2027-02-01' }, db, today, '09:00')[0].full, 1)
+  assert.deepEqual(dates({ from: '2027-02-01', open: '1' }), []) // 只看還能報名的
 
   // 班別：天數與上課時間從上課日算（2027-04-10 是週六）
   storeRun(db, 1, 3, 'parser', [

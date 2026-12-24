@@ -98,6 +98,7 @@ type SessionFilter = {
   to?: string
   days?: string // 'one' | 'multi'
   when?: string // 'weekend' | 'weekday'
+  open?: string // 有值就只看還沒額滿的
   institutionId?: number
 }
 
@@ -109,6 +110,7 @@ export function searchSessions(f: SessionFilter, db: DatabaseSync = getDb(), tod
   if (f.county) { where.push('s.county = ?'); args.push(f.county) }
   if (f.level) { where.push('s.level = ?'); args.push(f.level) }
   if (f.category) { where.push('s.category = ?'); args.push(f.category) }
+  if (f.open) where.push('s.full = 0')
   if (f.institutionId) { where.push('s.institution_id = ?'); args.push(f.institutionId) }
   // ponytail: 上限 500 筆不分頁；全國一年的 EMT 場次超過這個數再加分頁
   const rows = db

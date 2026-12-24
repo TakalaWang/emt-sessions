@@ -70,6 +70,7 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
               const dateParts = dates
                 ? runs(dates).map(([a, b]) => (a === b ? shortDate(a) : `${shortDate(a)}–${shortDate(b)}`))
                 : [r.end_date && r.end_date !== r.start_date ? `${shortDate(r.start_date)}–${shortDate(r.end_date)}` : `${shortDate(r.start_date)}起`]
+              const timeText = [r.start_time && `${r.start_time} 開始`, r.hours != null && `${r.hours} 小時`].filter(Boolean).join(' · ')
               const hasFee = r.fee != null || r.listed_fee != null
               const hasSeats = !!r.full || r.enrolled != null || r.quota != null
               return (
@@ -95,18 +96,22 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                           {r.county}
                         </span>
                       </div>
-                      {/* 第二行：上課日期與時數 */}
-                      <div className={META}>
-                        <span className="font-medium text-foreground">
-                          <CalendarDays aria-hidden className="mr-1 inline size-3.5 align-[-0.125em]" />
-                          {/* 換行只發生在兩段日期之間，不把一個日期拆成兩行 */}
-                          {dateParts.map((t, i) => (
-                            <span key={t} className="whitespace-nowrap">{t}{i < dateParts.length - 1 && '、'}</span>
-                          ))}
-                        </span>
-                        {r.start_time && <span>{r.start_time} 開始</span>}
-                        {r.hours != null && <span className={ITEM}><Clock aria-hidden className="size-3.5" />{r.hours} 小時</span>}
-                      </div>
+                      {/* 第二行：上課日期、開始時間與時數。一日班的日期左邊已經有了，不再寫一次 */}
+                      {(days !== 1 || timeText) && (
+                        <div className={META}>
+                          {days !== 1 && (
+                            <span className="font-medium text-foreground">
+                              <CalendarDays aria-hidden className="mr-1 inline size-3.5 align-[-0.125em]" />
+                              {/* 換行只發生在兩段日期之間，不把一個日期拆成兩行 */}
+                              {dateParts.map((t, i) => (
+                                <span key={t} className="whitespace-nowrap">{t}{i < dateParts.length - 1 && '、'}</span>
+                              ))}
+                            </span>
+                          )}
+                          {/* 開始時間和時數綁在一起，手機上換行時不會被拆開 */}
+                          {timeText && <span className={`${ITEM} whitespace-nowrap`}><Clock aria-hidden className="size-3.5" />{timeText}</span>}
+                        </div>
+                      )}
                       {/* 第三行：機構與地點 */}
                       {(!inInstitution || r.location) && (
                         <div className={META}>
@@ -133,27 +138,27 @@ export function SessionList({ rows, inInstitution }: { rows: SessionRow[]; inIns
                         </div>
                       )}
                       {/* 每天都會重新確認；超過 3 天沒確認到（來源暫時讀不到）才提示 */}
-                      <div className="flex flex-wrap items-center gap-x-3 text-xs">
-                        {r.confirmed_days_ago > 3 && (
-                          <span className="inline-flex items-center gap-1 text-amber-ink">
-                            <Clock aria-hidden className="size-3" />
-                            {r.confirmed_days_ago} 天前確認
-                          </span>
-                        )}
-                        <Link href={`/report?session=${r.id}`} rel="nofollow" prefetch={false} className="inline-flex items-center gap-1 text-muted-foreground! no-underline! hover:text-foreground! hover:underline!">
-                          <Flag aria-hidden className="size-3" />
-                          回報錯誤
-                        </Link>
-                      </div>
+                      {r.confirmed_days_ago > 3 && (
+                        <div className="inline-flex items-center gap-1 text-xs text-amber-ink">
+                          <Clock aria-hidden className="size-3" />
+                          {r.confirmed_days_ago} 天前確認
+                        </div>
+                      )}
                     </div>
-                    {/* 手機：右上角圖示按鈕；電腦：文字按鈕 */}
-                    <LinkButton href={r.url} external variant="outline" size="icon-sm" className="self-start sm:hidden" aria-label="前往報名（另開視窗）">
-                      <ExternalLink aria-hidden />
-                    </LinkButton>
-                    <LinkButton href={r.url} external variant="outline" size="sm" className="hidden sm:inline-flex">
-                      前往報名
-                      <ExternalLink aria-hidden />
-                    </LinkButton>
+                    {/* 右側：報名按鈕，下面是回報錯誤。手機只放圖示；已額滿的按鈕降一階 */}
+                    <div className="flex flex-col items-end gap-1 self-start sm:self-center">
+                      <LinkButton href={r.url} external variant={r.full ? 'ghost' : 'outline'} size="icon-sm" className="sm:hidden" aria-label={`${r.full ? '查看官網' : '前往報名'}（另開視窗）`}>
+                        <ExternalLink aria-hidden />
+                      </LinkButton>
+                      <LinkButton href={r.url} external variant={r.full ? 'ghost' : 'outline'} size="sm" className="hidden sm:inline-flex">
+                        {r.full ? '查看官網' : '前往報名'}
+                        <ExternalLink aria-hidden />
+                      </LinkButton>
+                      <Link href={`/report?session=${r.id}`} rel="nofollow" prefetch={false} aria-label="回報錯誤" className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1 text-xs text-muted-foreground! no-underline! hover:text-foreground! hover:underline!">
+                        <Flag aria-hidden className="size-3" />
+                        <span className="hidden sm:inline">回報錯誤</span>
+                      </Link>
+                    </div>
                   </li>
                 </ViewTransition>
               )

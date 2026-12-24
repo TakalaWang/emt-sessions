@@ -1,5 +1,6 @@
 import type { Category, Level, RawSession } from '../types.ts'
 import { normalizeCounty } from '../counties.ts'
+import { isDate } from '../schedule.ts'
 
 const BASE = 'https://angel-wings.tw/001_course/'
 const ITEM =
@@ -7,21 +8,24 @@ const ITEM =
 const LEVELS: Record<string, Level> = { 初級: 'EMT-1', 中級: 'EMT-2', 高級: 'EMT-P' }
 const pad = (n: number) => String(n).padStart(2, '0')
 
-// 從「115年12月27、28、3、4日」取出最後一天；日數變小代表跨到下個月
-export function endDate(brief: string, start: string): string {
+// 從「115年12月27、28、3、4日」取出每一個上課日；日數變小代表跨到下個月。解析不出來回傳空陣列
+export function classDates(brief: string): string[] {
   const m = brief.match(/(\d{2,3})年(\d{1,2})月(.*?)日/)
-  if (!m) return start
+  if (!m) return []
   let year = Number(m[1]) + 1911
   let month = Number(m[2])
   const days = m[3].replace(/\([^)]*\)/g, '').split('、').map(Number)
-  if (days.some(Number.isNaN)) return start
+  if (days.some(Number.isNaN)) return []
   let last = 0
-  for (const d of days) {
-    if (d < last) month++
+  return days.map((d) => {
+    if (d < last && ++month > 12) { month = 1; year++ }
     last = d
-  }
-  if (month > 12) { month -= 12; year++ }
-  const end = `${year}-${pad(month)}-${pad(last)}`
+    return `${year}-${pad(month)}-${pad(d)}`
+  })
+}
+
+export function endDate(brief: string, start: string): string {
+  const end = classDates(brief).at(-1) ?? start
   return end < start ? start : end
 }
 
@@ -33,6 +37,7 @@ export function parseList(html: string): RawSession[] {
     if (!level) continue // BLS 等非 EMT 課程
     const rawCounty = title.match(/【(.+?)】/)?.[1] ?? ''
     const category: Category = /繼續教育|複訓/.test(title) ? 'continuing' : 'training'
+    const dates = classDates(brief)
     out.push({
       url: `${BASE}detail.php?nid=${nid}`,
       title,
@@ -47,6 +52,8 @@ export function parseList(html: string): RawSession[] {
       fee: null,
       quota: null,
       deadline: null,
+      // 第一天對不上列表上的開始日就不採用
+      class_dates: dates[0] === start && dates.every(isDate) ? dates : null,
     })
   }
   return out

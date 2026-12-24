@@ -18,6 +18,7 @@ test('toRawSessions 出處檢查', () => {
     title: '初級救護技術員複訓', level: 'EMT-1' as const, category: 'continuing' as const, module: null,
     start_date: '2027-01-09', end_date: null, county: '台南', location: null, hours: 24, fee: 1500, quota: null,
     deadline: null, start_time: null, enrolled: null, full: false, url: null, start_date_evidence: '課程日期：116年1月9日',
+    class_dates: [] as string[],
   }
   const text = '課程日期： 116年1月9日 (六)'
   const [ok] = toRawSessions([item], text, 'https://ex.org/')
@@ -34,6 +35,13 @@ test('toRawSessions 出處檢查', () => {
   // AI 給的連結不在原文裡就用來源頁
   assert.equal(toRawSessions([{ ...item, url: 'https://evil.example/pay' }], text, 'https://ex.org/')[0].url, 'https://ex.org/')
   assert.equal(toRawSessions([{ ...item, url: 'https://ex.org/c?id=1' }], text + ' [https://ex.org/c?id=1]', 'x')[0].url, 'https://ex.org/c?id=1')
+  // 上課日：第一天要等於開始日，結束日跟著最後一天；對不上或格式不對就不採用
+  const dated = toRawSessions([{ ...item, class_dates: ['2027-01-10', '2027-01-09', '2027-01-16'] }], text, 'x')[0]
+  assert.deepEqual([dated.class_dates, dated.end_date], [['2027-01-09', '2027-01-10', '2027-01-16'], '2027-01-16'])
+  assert.equal(ok.class_dates, null)
+  assert.equal(toRawSessions([{ ...item, class_dates: ['2027-01-10', '2027-01-11'] }], text, 'x')[0].class_dates, null)
+  assert.equal(toRawSessions([{ ...item, class_dates: ['2027-01-09', '1/10'] }], text, 'x')[0].class_dates, null)
+  assert.equal(toRawSessions([{ ...item, class_dates: ['2027-01-09', '2027-02-30'] }], text, 'x')[0].class_dates, null)
   // 原文裡的簡章短網址（轉到雲端硬碟）不能當報名連結，用來源頁
   assert.equal(toRawSessions([{ ...item, url: 'https://reurl.cc/m79bEM' }], text + ' 報名簡章:https://reurl.cc/m79bEM', 'https://ex.org/')[0].url, 'https://ex.org/')
 })

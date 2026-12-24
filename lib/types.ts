@@ -19,6 +19,7 @@ export type RawSession = {
   fee: number | null
   quota: number | null
   deadline: string | null
+  class_dates?: string[] | null // 實際上課的每一天（由早到晚）；來源沒逐日寫出就是 null
   start_time?: string | null // 第一天上課開始時間 HH:MM；原文沒寫就是 null
   enrolled?: number | null // 官網公開的已報名人數
   full?: boolean // 官網標示已額滿

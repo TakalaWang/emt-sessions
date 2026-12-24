@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { collect, endDate, parseList } from './angel-wings.ts'
+import { classDates, collect, endDate, parseList } from './angel-wings.ts'
 
 const HTML = `
 <div class="ntitle"><a href="detail.php?nid=1123" id="seo_link"><span class="atime">2026-12-12</span>【高雄】基本救命術訓練課程(BLS & CPR+AED)(4小時)下午場</a></div>
@@ -19,16 +19,19 @@ test('parseList 只取 EMT 課程', () => {
     title: '【高雄】初級救護技術員繼續教育課程(EMT-1複訓)(模組二)',
     level: 'EMT-1', category: 'continuing', module: '模組二',
     start_date: '2026-12-13', end_date: '2026-12-13', county: '高雄市',
-    location: null, hours: null, fee: null, quota: null, deadline: null,
+    location: null, hours: null, fee: null, quota: null, deadline: null, class_dates: ['2026-12-13'],
   })
   assert.equal(rows[1].category, 'training')
   assert.equal(rows[1].county, '臺南市')
   assert.equal(rows[1].end_date, '2027-01-24')
+  assert.deepEqual(rows[1].class_dates, ['2027-01-09', '2027-01-10', '2027-01-16', '2027-01-17', '2027-01-23', '2027-01-24'])
 })
 
 test('endDate 跨月與解析失敗', () => {
   assert.equal(endDate('課程日期：115年12月27、28、3、4日', '2026-12-27'), '2027-01-04')
   assert.equal(endDate('詳見簡章', '2026-12-27'), '2026-12-27')
+  assert.deepEqual(classDates('課程日期：115年12月27、28、3、4日'), ['2026-12-27', '2026-12-28', '2027-01-03', '2027-01-04'])
+  assert.deepEqual(classDates('詳見簡章'), [])
 })
 
 test('collect 遇到日期倒退的歷史分頁就停', async () => {

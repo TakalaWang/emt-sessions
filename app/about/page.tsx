@@ -14,7 +14,7 @@ const HOW = [
   [Ban, '衛福部緊急醫療管理系統不允許自動讀取，本站不收集其內容，只提供連結。'],
   [Globe, '沒有自動收集的機構仍列在機構目錄，並附官網連結。'],
   [Users, '已報名人數與額滿狀態只在官網有公開時顯示，為每天更新時的數字，可能已有變動。'],
-  [Sparkles, '部分機構的公告由 AI（Google Gemini）整理並標示「AI」；日期出處在原文中找不到時不會上架。'],
+  [Sparkles, '部分機構的公告由 AI（Google Gemini）整理；日期出處在原文中找不到時不會上架。'],
 ] as const
 
 export default function AboutPage() {

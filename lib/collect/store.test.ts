@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { openDb } from '../db.ts'
-import { storeRun } from './store.ts'
+import { reuseAiRun, storeRun } from './store.ts'
 import type { RawSession } from '../types.ts'
 
 const today = '2026-12-10'
@@ -90,5 +90,59 @@ test('同機構的兩個來源各有一種類別的同日場次，兩筆都保�
   assert.deepEqual(
     (db.prepare("SELECT category, source_id, status FROM sessions ORDER BY category").all() as object[]).map((r) => ({ ...r })),
     [{ category: 'continuing', source_id: 2, status: 'published' }, { category: 'training', source_id: 1, status: 'published' }],
+  )
+})
+
+
+test('AI 內容相同但已有漏抽場次時不使用快取，確認再次消失後下架', () => {
+  const { db, rows } = setup()
+  const a = s('2026-12-13')
+  const b = s('2026-12-20')
+  const src = { id: 1, fingerprint: 'same', last_result: 'ok' }
+  const initial = '2026-12-10T00:00:00Z'
+  const first = '2026-12-11T00:00:00Z'
+  const second = '2026-12-12T00:00:00Z'
+  const times = () => db.prepare('SELECT last_confirmed_at FROM sessions ORDER BY start_date').all().map((r) => r.last_confirmed_at)
+  storeRun(db, 1, 1, 'ai', [a, b], today, initial)
+  storeRun(db, 1, 1, 'ai', [a], today, first)
+  assert.equal(rows()[1].missing_count, 1)
+  assert.equal(reuseAiRun(db, src, 'same', today, second), false)
+  assert.equal(rows()[1].missing_count, 1)
+  assert.deepEqual(times(), [first, initial])
+  storeRun(db, 1, 1, 'ai', [a], today, second)
+  assert.deepEqual(rows().map((r) => [r.status, r.missing_count]), [['published', 0], ['removed', 2]])
+  assert.equal(reuseAiRun(db, src, 'same', today, '2026-12-12T01:00:00Z'), true)
+  assert.deepEqual(times(), ['2026-12-12T01:00:00Z', initial])
+})
+
+test('AI 再次抽取找回場次時清除漏抽計數，正常來源仍可使用快取', () => {
+  const { db, rows } = setup()
+  const src = { id: 1, fingerprint: 'same', last_result: 'ok' }
+  const a = s('2026-12-13')
+  const b = s('2026-12-20')
+  storeRun(db, 1, 1, 'ai', [a, b], today, '2026-12-10T00:00:00Z')
+  storeRun(db, 1, 1, 'ai', [a], today, '2026-12-11T00:00:00Z')
+  const now = '2026-12-12T00:00:00Z'
+  assert.equal(reuseAiRun(db, src, 'same', today, now), false)
+  storeRun(db, 1, 1, 'ai', [a, b], today, now)
+  assert.deepEqual(rows().map((r) => [r.status, r.missing_count]), [['published', 0], ['published', 0]])
+  assert.equal(reuseAiRun(db, src, 'same', today, now), true)
+  assert.equal(reuseAiRun(db, { ...src, last_result: 'failed' }, 'same', today, now), false)
+  assert.equal(reuseAiRun(db, src, 'changed', today, now), false)
+})
+
+test('其他來源及過期的漏抽場次不影響 AI 快取，也不會被快取重新確認', () => {
+  const { db, rows } = setup()
+  db.exec(`INSERT INTO sources (id, institution_id, url) VALUES (2, 1, 'https://example.org/2')`)
+  const initial = '2026-12-10T00:00:00Z'
+  const now = '2026-12-14T00:00:00Z'
+  storeRun(db, 1, 1, 'ai', [s('2026-12-13'), s('2026-12-20')], today, initial)
+  storeRun(db, 1, 2, 'ai', [s('2026-12-25')], today, initial)
+  db.exec(`UPDATE sessions SET missing_count = 1 WHERE start_date IN ('2026-12-13', '2026-12-25')`)
+  assert.equal(reuseAiRun(db, { id: 1, fingerprint: 'same', last_result: 'unchanged' }, 'same', '2026-12-14', now), true)
+  assert.deepEqual(rows().map((r) => r.missing_count), [1, 0, 1])
+  assert.deepEqual(
+    db.prepare('SELECT last_confirmed_at FROM sessions ORDER BY start_date').all().map((r) => r.last_confirmed_at),
+    [initial, now, initial],
   )
 })

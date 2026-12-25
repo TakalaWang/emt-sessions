@@ -2,6 +2,26 @@ import type { DatabaseSync } from 'node:sqlite'
 import type { RawSession } from '../types.ts'
 import { validate } from './validate.ts'
 
+// 已經有場次漏抽一次時，即使來源內容相同，也要再抽一次才能確認是否下架。
+export function reuseAiRun(
+  db: DatabaseSync,
+  source: { id: number; fingerprint: string | null; last_result: string | null },
+  fingerprint: string,
+  today: string,
+  now: string,
+): boolean {
+  if (fingerprint !== source.fingerprint || source.last_result === 'failed') return false
+  const missing = db.prepare(`
+    SELECT 1 FROM sessions WHERE source_id = ? AND start_date >= ? AND status != 'removed' AND missing_count > 0 LIMIT 1`)
+    .get(source.id, today)
+  if (missing) return false
+  // 只更新確實曾被確認的場次，不把快取命中當成重新發現漏抽的場次。
+  db.prepare(`
+    UPDATE sessions SET last_confirmed_at = ? WHERE source_id = ? AND status != 'removed' AND missing_count = 0`)
+    .run(now, source.id)
+  return true
+}
+
 export function storeRun(
   db: DatabaseSync,
   institutionId: number,

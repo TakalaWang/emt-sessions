@@ -1,6 +1,6 @@
 import { getDb } from '../lib/db.ts'
 import { decodeHtml, politeFetch, politeFetchRaw } from '../lib/collect/fetch.ts'
-import { storeRun } from '../lib/collect/store.ts'
+import { reuseAiRun, storeRun } from '../lib/collect/store.ts'
 import { collect as angelWings } from '../lib/collect/angel-wings.ts'
 import { collect as redCross } from '../lib/collect/redcross.ts'
 import { emtLinks, fingerprint, inlineLinks, geminiExtract, geminiFees, htmlToText, linkable, PROMPT_FINGERPRINT, QuotaExhausted, toRawSessions } from '../lib/collect/ai.ts'
@@ -34,7 +34,6 @@ const mark = db.prepare(`
   UPDATE sources SET last_run_at = ?1, last_result = ?2, last_error = ?3, fingerprint = coalesce(?4, fingerprint),
     fail_count = CASE WHEN ?2 = 'failed' THEN fail_count + 1 ELSE 0 END
   WHERE id = ?5`)
-const touch = db.prepare(`UPDATE sessions SET last_confirmed_at = ?, missing_count = 0 WHERE source_id = ? AND status != 'removed'`)
 const listed = db.prepare(`SELECT count(*) n FROM sessions WHERE source_id = ? AND start_date >= ? AND status = 'published'`)
 
 // 來源內容沒變就不會重抽，所以既有場次的連結要在這裡補：不能當報名連結的（規則後來才擋的）改連來源頁
@@ -72,11 +71,9 @@ async function runAi(src: Source, now: string): Promise<[string, string]> {
     }
   }
   const text = pages.length ? pages.join('\n\n') : null
-  const fp = fingerprint([PROMPT_FINGERPRINT, text ?? '', ...pdfs.map((p) => fingerprint(p.body))].join('|'))
-  if (fp === src.fingerprint && src.last_result !== 'failed') {
-    touch.run(now, src.id)
-    return ['unchanged', '內容沒有變動']
-  }
+  // 更新快取版本，讓曾被舊快取清掉漏抽計數的場次也能重新確認（受原有每日 AI 預算限制）。
+  const fp = fingerprint(['store-v2', PROMPT_FINGERPRINT, text ?? '', ...pdfs.map((p) => fingerprint(p.body))].join('|'))
+  if (reuseAiRun(db, src, fp, today, now)) return ['unchanged', '內容沒有變動']
   const items = []
   let used = 0
   for (const input of [...(text === null ? [] : [{ text }]), ...pdfs.map((p) => ({ pdf: p.body, url: p.url }))]) {

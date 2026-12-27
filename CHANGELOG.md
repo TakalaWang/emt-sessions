@@ -1,5 +1,12 @@
 # 更新紀錄
 
+## [1.5.1](https://github.com/TakalaWang/emt-sessions/compare/v1.5.0...v1.5.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-react to v1.96.0 ([#32](https://github.com/TakalaWang/emt-sessions/issues/32)) ([e985e25](https://github.com/TakalaWang/emt-sessions/commit/e985e25db9e3367322054e5d7cbc84a2a411c9ef))
+
 ## [1.5.0](https://github.com/TakalaWang/emt-sessions/compare/v1.4.0...v1.5.0) (2026-12-24)
 
 
